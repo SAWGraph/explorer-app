@@ -12,6 +12,8 @@ const inCell = (s2Var: string, suffix: string): string => `${s2Var} spatial:conn
 export const waterBodies: EntityModule = {
   type: 'waterBodies',
   label: LABEL,
+  singular: 'surface water body',
+  isPoint: false,
   isFlowline: false,
   details: {
     kind: 'by-iri',
