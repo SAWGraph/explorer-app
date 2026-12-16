@@ -50,7 +50,7 @@ it('outlines the link aquifers of a groundwater-connected result, named for its 
     blockC: { type: 'samples' },
   };
   const { result: layers } = renderHook(() => useMapLayers(linked, groundwater));
-  expect(layers.current.linkAquifers.map((f) => f.properties.links)).toEqual(['Links 13 samples ↔ 16 wells']);
+  expect(layers.current.linkAquifers.map((f) => f.properties.links)).toEqual(['Links 13 sample results ↔ 16 wells']);
   // Any other result has none.
   const { result: plain } = renderHook(() => useMapLayers(result, groundwater));
   expect(plain.current.linkAquifers).toEqual([]);

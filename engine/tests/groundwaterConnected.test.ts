@@ -117,9 +117,11 @@ describe('groundwater-connected plans', () => {
         [other, 'samples'],
         ['wells', other],
       ] as const) {
+        const allowed = GROUNDWATER_TYPES.map((t) => entityFor(t).label);
+        const allowedList = `${allowed.slice(0, -1).join(', ')} and ${allowed[allowed.length - 1]}`;
         assert.throws(
           () => planPipeline(question(a, c)),
-          new RegExp(`samples, facilities and wells only, not ${entityFor(other).label}`),
+          new RegExp(`${allowedList} only, not ${entityFor(other).label}`),
           `${a} groundwaterConnected ${c}`,
         );
         refused++;

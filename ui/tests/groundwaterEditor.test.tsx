@@ -20,6 +20,7 @@ vi.mock('../hooks/useDiscoveryQueries', () => {
     useMaterialTypes: none,
     useCounties: none,
     useWellClassifications: none,
+    useOptionCounts: none,
   };
 });
 

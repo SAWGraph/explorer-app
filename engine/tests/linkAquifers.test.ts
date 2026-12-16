@@ -31,7 +31,7 @@ describe('link aquifer outlines', () => {
       type: 'linkAquifer',
       name: 'MGS-Aquifer.06489',
       aquiferType: 'sand and gravel',
-      links: 'Links 13 samples ↔ 16 wells',
+      links: 'Links 13 sample results ↔ 16 wells',
     });
   });
 

@@ -15,38 +15,33 @@ look wrong, there is a date to point at.
 
 ## development
 
-**8 of 8 working** · 2026-11-16 15:07 UTC · `7c81973`
+**8 of 8 working** · 2026-12-15 00:52 UTC · `2ecfc4e`
 
 | | Question | Time | Targets | Anchors | Reaches | Change since last run |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ⚠️ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 60s | 49 | 265 | 84 | **boundaries 16 → 0** |
-| ⚠️ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 60s | 60 | 8 | — | **boundaries 16 → 0** |
-| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 46s | 123 | 882 | 13988 | — |
-| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 57s | 526 | 732 | — | — |
-| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 10s | 29 | 11 | — | — |
-| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 2s | 9 | 6 | — | — |
-| ✅ | Maine Private Wells Near Landfills & DoD Sites | 17s | 751 | 38 | — | — |
+| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 27s | 58 | 669 | 105 | — |
+| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 20s | 60 | 8 | — | — |
+| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 45s | 123 | 882 | 13988 | — |
+| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 56s | 495 | 706 | — | — |
+| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 11s | 29 | 11 | — | — |
+| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 3s | 9 | 6 | — | — |
+| ✅ | Maine Private Wells Near Landfills & DoD Sites | 21s | 751 | 38 | — | — |
 | ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 14s | 2431 | 135 | — | — |
-
-**Incomplete answers:**
-
-- Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County — could not answer whole query
-- Samples Near Landfills & DOD Sites in Penobscot and Knox County — could not answer whole query
 
 ## main
 
-**8 of 8 working** · 2026-11-16 15:12 UTC · `e616c28`
+**8 of 8 working** · 2026-12-15 00:56 UTC · `2f0aa3e`
 
 | | Question | Time | Targets | Anchors | Reaches | Change since last run |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 146s | 49 | 265 | 84 | — |
-| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 13s | 60 | 8 | — | — |
-| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 36s | 123 | 882 | 13988 | — |
-| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 28s | 526 | 732 | — | — |
-| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 6s | 29 | 11 | — | — |
-| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 2s | 103 | 6 | — | — |
-| ✅ | Maine Private Wells Near Landfills & DoD Sites | 12s | 751 | 38 | — | — |
-| ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 8s | 2431 | 135 | — | — |
+| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 8s | 58 | 669 | 105 | **targets 49 → 58, anchors 265 → 669, reaches 84 → 105** |
+| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 4s | 60 | 8 | — | — |
+| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 11s | 123 | 882 | 13988 | — |
+| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 6s | 495 | 706 | — | **targets 526 → 495, anchors 732 → 706** |
+| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 3s | 29 | 11 | — | — |
+| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 2s | 9 | 6 | — | **targets 103 → 9** |
+| ✅ | Maine Private Wells Near Landfills & DoD Sites | 13s | 751 | 38 | — | — |
+| ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 12s | 2431 | 135 | — | — |
 
 ---
 
