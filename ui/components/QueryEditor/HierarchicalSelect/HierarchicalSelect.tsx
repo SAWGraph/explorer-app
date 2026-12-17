@@ -218,11 +218,11 @@ export function HierarchicalSelect({
 
   // Build chip data from userSelections
   const chips = useMemo(() => {
-    const result: { code: string; label: string }[] = [];
+    const result: { code: string; label: string; labelOnly?: boolean; title?: string }[] = [];
     for (const code of userSelections) {
       const node = nodeMap.get(code);
       if (node) {
-        result.push({ code: node.code, label: node.label });
+        result.push({ code: node.code, label: node.label, labelOnly: node.labelOnly, title: node.title });
       }
     }
     return result.sort((a, b) =>
@@ -253,9 +253,9 @@ export function HierarchicalSelect({
         <div className="hs-value-container">
           {!hasValue && !query && <span className="hs-placeholder">{placeholder}</span>}
           {chips.map((chip) => (
-            <span key={chip.code} className="hs-chip">
+            <span key={chip.code} className="hs-chip" title={chip.title}>
               <span className="hs-chip-label">
-                {labelOnly ? chip.label : `${chip.code} - ${chip.label}`}
+                {labelOnly || chip.labelOnly ? chip.label : `${chip.code} - ${chip.label}`}
               </span>
               <button
                 className="hs-chip-remove"

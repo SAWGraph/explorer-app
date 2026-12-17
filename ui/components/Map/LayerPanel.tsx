@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { LAYER_REGISTRY } from './layerStyles';
+import { LAYER_REGISTRY, PFAS_USE_LEGEND_SVG } from './layerStyles';
+import { usePfasUseLists } from '../../hooks/useDiscoveryQueries';
+import { facilityPfasLists } from './facilityIndustry';
 import type { MapLayerData } from '../../hooks/useMapLayers';
 
 interface LayerPanelProps {
@@ -41,6 +43,13 @@ export function LayerPanel({ visibility, onToggle, layers, defaultOpen }: LayerP
     };
   }, [map]);
 
+  // How many facilities on the map carry the suspected PFAS-use badge.
+  const { data: membership } = usePfasUseLists();
+  const pfasUseCount = useMemo(
+    () => (membership ? (layers.facilities ?? []).filter((f) => facilityPfasLists(f, membership).length > 0).length : 0),
+    [layers.facilities, membership],
+  );
+
   const visibleEntries = LAYER_REGISTRY.filter(
     (entry) => entry.static || (layers[entry.key as keyof MapLayerData] || []).length > 0,
   );
@@ -66,7 +75,8 @@ export function LayerPanel({ visibility, onToggle, layers, defaultOpen }: LayerP
             ? null
             : (layers[entry.key as keyof MapLayerData] || []).length;
           return (
-            <label key={entry.key} className="custom-layer-panel__row">
+            <Fragment key={entry.key}>
+            <label className="custom-layer-panel__row">
               <input
                 type="checkbox"
                 checked={!!visibility[entry.key]}
@@ -80,6 +90,13 @@ export function LayerPanel({ visibility, onToggle, layers, defaultOpen }: LayerP
                 {entry.label}{count !== null ? ` (${count})` : ''}
               </span>
             </label>
+            {entry.key === 'facilities' && pfasUseCount > 0 && (
+              <div className="custom-layer-panel__key">
+                <span className="custom-layer-panel__swatch" dangerouslySetInnerHTML={{ __html: PFAS_USE_LEGEND_SVG }} />
+                <span>On a suspected PFAS-use list ({pfasUseCount})</span>
+              </div>
+            )}
+            </Fragment>
           );
         })}
       </div>

@@ -2,10 +2,11 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { executeSparql } from '../../engine/endpoint';
 import type { SparqlRow } from '../../engine/types/sparql';
 import type { EntityType } from '../../engine/types/query';
-import { buildOptionCountQuery } from '../../engine/templates/fusedQueries';
+import { buildOptionCountQuery, buildPfasListCountQuery } from '../../engine/templates/fusedQueries';
 import { optionCountsFrom } from '../../engine/optionCounts';
 import {
   buildDiscoverIndustriesQuery,
+  buildDiscoverPfasUseListsQuery,
   buildDiscoverSubstancesQuery,
   buildDiscoverMaterialTypesQuery,
   buildDiscoverCountiesQuery,
@@ -15,6 +16,7 @@ import {
   buildDiscoverMaineUsesQuery,
 } from '../../engine/templates/regions';
 import { FALLBACK_NAICS, type NaicsIndustry } from '../../engine/constants/naics';
+import { FALLBACK_PFAS_USE_MEMBERSHIP, membershipFrom, type PfasUseMembership } from '../../engine/constants/pfasUseLists';
 import { FALLBACK_SUBSTANCES, resolveRetired, type Substance } from '../../engine/constants/substances';
 import { FALLBACK_MATERIAL_TYPES, MATERIAL_GROUP_BY_PRIO, type MaterialType } from '../../engine/constants/materialTypes';
 import {
@@ -71,6 +73,23 @@ export function useIndustries() {
   });
 }
 
+// The suspected PFAS-use lists and the codes each names, once a session. The
+// popup, the marker and the dropdown read it; a question matches facilities
+// through the graph's membership itself. Falls back to the 2026-12-16 snapshot.
+export function usePfasUseLists(): UseQueryResult<PfasUseMembership> {
+  return useQuery<PfasUseMembership>({
+    queryKey: ['pfasUseLists'],
+    queryFn: async () => {
+      const rows = await executeSparql('fiokg', buildDiscoverPfasUseListsQuery());
+      const membership = membershipFrom(rows);
+      return membership.lists.length ? membership : FALLBACK_PFAS_USE_MEMBERSHIP;
+    },
+    staleTime: Infinity,
+    retry: 1,
+    placeholderData: FALLBACK_PFAS_USE_MEMBERSHIP,
+  });
+}
+
 interface RegionParam {
   stateCode?: string;
   countyCodes?: string[];
@@ -90,6 +109,25 @@ export function useOptionCounts(type: EntityType, region?: RegionParam): UseQuer
       const rows = await executeSparql('federation', buildOptionCountQuery(type, codes));
       return optionCountsFrom(type, rows);
     },
+    staleTime: Infinity,
+    retry: 1,
+  });
+}
+
+// How many facilities each suspected PFAS-use list would find in the region,
+// keyed by list IRI: the numbers on the Industry dropdown's list entries. A
+// failed query leaves the entries without numbers, as useOptionCounts does.
+export function usePfasListCounts(listIris: string[], region?: RegionParam): UseQueryResult<Record<string, number>> {
+  const codes = regionCodes(region);
+  return useQuery<Record<string, number>>({
+    queryKey: ['pfasListCounts', listIris.join(','), codes?.join(',') ?? ''],
+    queryFn: async () => {
+      const rows = await executeSparql('federation', buildPfasListCountQuery(listIris, codes));
+      const counts: Record<string, number> = {};
+      for (const row of rows) if (row.option && row.count) counts[row.option] = Number(row.count);
+      return counts;
+    },
+    enabled: listIris.length > 0,
     staleTime: Infinity,
     retry: 1,
   });

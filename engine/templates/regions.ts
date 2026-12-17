@@ -1,5 +1,6 @@
 import { PREFIXES } from '../constants/prefixes';
 import { regionIri } from './fusedQueries';
+import { PFAS_USE_COLLECTION } from '../constants/pfasUseLists';
 
 export function buildDiscoverCountiesQuery(stateCode: string): string {
   return `
@@ -39,6 +40,20 @@ export function buildDiscoverIndustriesQuery(): string {
       BIND(REPLACE(STR(?industryCode), STR(naics:NAICS-), "") AS ?code)
       BIND(REPLACE(STR(?group), STR(naics:NAICS-), "") AS ?groupCode)
     } ORDER BY ?groupCode ?code
+  `;
+}
+
+// The suspected PFAS-use lists and the NAICS codes each names (210 rows from
+// fiokg, 2026-12-16). Feeds the Industry dropdown's list entries and the
+// facility popup and marker; questions read the membership in their own query.
+export function buildDiscoverPfasUseListsQuery(): string {
+  return `
+    ${PREFIXES}
+    SELECT ?list ?listLabel ?code WHERE {
+      ?list rdfs:subClassOf <${PFAS_USE_COLLECTION}> ;
+            fio:hasMember ?code .
+      OPTIONAL { ?list rdfs:label ?listLabel }
+    }
   `;
 }
 

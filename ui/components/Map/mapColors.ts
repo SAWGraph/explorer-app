@@ -57,6 +57,11 @@ export const INDUSTRY_STROKE_MAP: Record<string, string> = {
 };
 export const FACILITY_STROKE_DEFAULT = '#7a0e11';
 
+// The badge on a facility whose industry is on a suspected PFAS-use list: a
+// near-black dot in the square's corner, ringed in white so it reads on every
+// fill and every basemap.
+export const PFAS_USE_BADGE = { fill: '#111827', ring: '#ffffff' };
+
 // Region boundaries
 export const REGION = { border: '#4a5568', fill: '#bdc3c7' };
 // Picked towns: solid and darker, over the dashed county outlines.

@@ -53,6 +53,7 @@ export const BLOCK_FILTERS: BlockFilterCase[] = [
     filter: { sampleFilters: { minConcentration: 4, includeNondetects: false } },
   },
   { name: 'facilities: industry', type: 'facilities', filter: { facilityFilters: { industryCodes: ['562212'], industryLabels: { '562212': 'Solid Waste Landfill' } } } },
+  { name: 'facilities: suspected PFAS-use list', type: 'facilities', filter: { facilityFilters: { pfasLists: ['http://w3id.org/fio/v1/pfas#ECOS-PFAS-IndustryCollection'] } } },
   { name: 'waterBodies: water type', type: 'waterBodies', filter: { waterBodyFilters: { ftypes: ['LakePond'] } } },
   { name: 'waterBodies: two water types', type: 'waterBodies', filter: { waterBodyFilters: { ftypes: ['LakePond', 'Reservoir'] } } },
   { name: 'streams: stream type', type: 'streams', filter: { streamFilters: { ftypes: ['StreamRiver'] } } },

@@ -271,6 +271,38 @@ export const REPRESENTATIVE: NamedQuestion[] = [
     },
   },
   {
+    // A suspected PFAS-use list read from the graph (fio:hasMember), alone.
+    name: 'filter: facilities (suspected PFAS-use list)',
+    question: {
+      blockA: { type: 'samples', region: ME },
+      relationship: { type: 'near', hops: 1 },
+      blockC: {
+        type: 'facilities',
+        facilityFilters: { pfasLists: ['http://w3id.org/fio/v1/pfas#ECOS-PFAS-IndustryCollection'] },
+      },
+    },
+  },
+  {
+    // A list and an industry code together: UNION, the two widen each other.
+    // On the start side of a trace, so discovery and the trace both carry it.
+    name: 'filter: facilities (list and industry, upstream)',
+    question: {
+      blockA: {
+        type: 'facilities',
+        region: ME,
+        facilityFilters: {
+          industryCodes: ['562212'],
+          pfasLists: [
+            'http://w3id.org/fio/v1/pfas#OLEM-PFAS-IndustryCollection',
+            'http://w3id.org/fio/v1/pfas#MN-PFAS-IndustryCollection',
+          ],
+        },
+      },
+      relationship: { type: 'upstream' },
+      blockC: { type: 'streams' },
+    },
+  },
+  {
     name: 'filter: waterBodies (ftype)',
     question: {
       blockA: {

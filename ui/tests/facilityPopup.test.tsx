@@ -3,9 +3,15 @@
 // A facility's popup lists every industry code it came back with, one line
 // each. It used to show only the first row's code (engine/shape.ts kept the
 // first row per facility and dropped the others).
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { MapFeature } from '../../engine/types/map';
+import { FALLBACK_PFAS_USE_MEMBERSHIP } from '../../engine/constants/pfasUseLists';
+
+// Offline: the suspected PFAS-use membership is the snapshot, as the editor
+// shows it when fiokg cannot be reached.
+vi.mock('../hooks/useDiscoveryQueries', () => ({ usePfasUseLists: () => ({ data: FALLBACK_PFAS_USE_MEMBERSHIP }) }));
+
 import { MapPopupContent } from '../components/Map/MapPopup';
 
 afterEach(cleanup);
@@ -44,4 +50,23 @@ it('says the industry is unspecified or unknown for a facility with no code', ()
   render(<MapPopupContent feature={noCode} />);
   expect(screen.getByText('Industry')).toBeTruthy();
   expect(screen.getByText('Unspecified or Unknown')).toBeTruthy();
+});
+
+// Paper Q1 asks of every facility a question returns: is its industry
+// suspected of PFAS use? The popup answers under each code, naming the lists.
+it('names the suspected PFAS-use lists under each industry that is on one', () => {
+  render(<MapPopupContent feature={feature} />);
+  // Landfills are on four of the six lists, national security on three.
+  expect(screen.getByText('Suspected PFAS-use: 4 of 6 lists (ECOS, Salvatore, OECA, MN)')).toBeTruthy();
+  expect(screen.getByText('Suspected PFAS-use: 3 of 6 lists (ECOS, OECA, MN)')).toBeTruthy();
+});
+
+it('says nothing about PFAS use for an industry on no list', () => {
+  const farm: MapFeature = {
+    ...feature,
+    industries: [{ code: `${NAICS}111110`, name: 'Soybean Farming' }],
+  };
+  render(<MapPopupContent feature={farm} />);
+  expect(screen.getByText('Soybean Farming (NAICS 111110)')).toBeTruthy();
+  expect(screen.queryByText(/Suspected PFAS-use/)).toBeNull();
 });

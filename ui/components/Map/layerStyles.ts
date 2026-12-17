@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { FACILITY_DEFAULT, FACILITY_STROKE_DEFAULT, PFAS_USE_BADGE } from './mapColors';
 
 export interface LayerConfig {
   key: string;
@@ -92,23 +93,40 @@ export function getDefaultVisibility(): Record<string, boolean> {
 
 const squareIconCache = new Map<string, L.DivIcon>();
 
-export function createSquareIcon(color: string, strokeColor?: string): L.DivIcon {
+export function createSquareIcon(color: string, strokeColor?: string, pfasUse = false): L.DivIcon {
   const stroke = strokeColor ?? color;
-  const cacheKey = `${color}|${stroke}`;
+  const cacheKey = `${color}|${stroke}|${pfasUse}`;
   const cached = squareIconCache.get(cacheKey);
   if (cached) return cached;
 
-  const icon = L.divIcon({
-    className: '',
-    iconSize: [14, 14],
-    iconAnchor: [7, 7],
-    popupAnchor: [0, -7],
-    html: `<svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="1.5" fill="${color}" stroke="${stroke}" stroke-width="2" fill-opacity="0.7"/></svg>`,
-  });
+  const square = `<rect x="1" y="1" width="12" height="12" rx="1.5" fill="${color}" stroke="${stroke}" stroke-width="2" fill-opacity="0.7"/>`;
+  // A suspected PFAS-use facility carries a badge on the square's top-right
+  // corner. The icon grows to 16px to fit it, with the square where it was,
+  // so the marker's point does not move.
+  const icon = pfasUse
+    ? L.divIcon({
+        className: '',
+        iconSize: [16, 16],
+        iconAnchor: [7, 9],
+        popupAnchor: [0, -9],
+        html: `<svg width="16" height="16" viewBox="0 -2 16 16">${square}${PFAS_USE_BADGE_SVG}</svg>`,
+      })
+    : L.divIcon({
+        className: '',
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+        popupAnchor: [0, -7],
+        html: `<svg width="14" height="14" viewBox="0 0 14 14">${square}</svg>`,
+      });
 
   squareIconCache.set(cacheKey, icon);
   return icon;
 }
+
+const PFAS_USE_BADGE_SVG = `<circle cx="12.5" cy="1.5" r="2.6" fill="${PFAS_USE_BADGE.fill}" stroke="${PFAS_USE_BADGE.ring}" stroke-width="1.2"/>`;
+
+// The legend line for the badge: a facility square with it.
+export const PFAS_USE_LEGEND_SVG = `<svg width="16" height="16" viewBox="0 -2 16 16"><rect x="1" y="1" width="12" height="12" rx="1.5" fill="${FACILITY_DEFAULT}" stroke="${FACILITY_STROKE_DEFAULT}" stroke-width="2"/>${PFAS_USE_BADGE_SVG}</svg>`;
 
 export const triangleIcon = L.divIcon({
   className: '',

@@ -18,10 +18,11 @@ export function buildFacilitiesByIri(
 ): string {
   const vals = facilityIris.map(wrapUri).join(' ');
 
-  // With a filter only matching codes load, and the text is the one every
-  // filtered question has always sent. Without one a facility with no NAICS
+  // With a filter only matching codes load (picked codes or listed ones), and
+  // for industry codes alone the text is the one every filtered question has
+  // always sent. Without one a facility with no NAICS
   // code still loads, with no industry (#145).
-  if (filters?.industryCodes?.length) {
+  if (filters?.industryCodes?.length || filters?.pfasLists?.length) {
     return `
     ${PREFIXES}
     SELECT DISTINCT ?facility ?facWKT ?facilityName ?industryCode ?industryName ?s2cell WHERE {
@@ -33,7 +34,7 @@ export function buildFacilitiesByIri(
                 rdfs:label ?facilityName .
       ?industryCode a naics:NAICS-IndustryCode ;
                     rdfs:label ?industryName .
-      ${buildIndustryValues(filters.industryCodes)}
+      ${buildIndustryValues(filters.industryCodes, '', filters.pfasLists)}
     }
   `;
   }
