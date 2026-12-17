@@ -28,7 +28,10 @@ export interface RegionFilter {
   stateCode?: string;
   countyCodes?: string[];
   countyLabels?: Record<string, string>; // code → name for display
-  countySubdivisionURIs?: string[];
+  // Towns (county subdivisions, GLOSSARY.md) by Data Commons geoId, e.g.
+  // '2300902865' for Bar Harbor. When set they replace countyCodes as the region.
+  townCodes?: string[];
+  townLabels?: Record<string, string>; // code → name for display
 }
 
 export interface SampleFilters {

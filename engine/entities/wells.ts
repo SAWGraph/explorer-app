@@ -15,6 +15,8 @@ export const wells: EntityModule = {
   // Wells re-derive their set server-side (buildFusedWellQuery): a statewide
   // set runs to 80k+ IRIs, and inlining them made the request too big (413).
   details: { kind: 'rederive', endpoint: 'federation' },
+  // 96.7% of wells link to their town (2026-11-07).
+  townLinks: 'all',
   iriVar,
   bindInCell(block, s2Var, suffix) {
     const typeFilter = buildWellCategoryFilter(block.wellFilters?.wellCategories, `?well${suffix}`);

@@ -9,6 +9,7 @@ import {
   buildDiscoverSubstancesQuery,
   buildDiscoverMaterialTypesQuery,
   buildDiscoverCountiesQuery,
+  buildDiscoverTownsQuery,
   buildDiscoverIllinoisPurposesQuery,
   buildDiscoverMaineTypesQuery,
   buildDiscoverMaineUsesQuery,
@@ -73,6 +74,7 @@ export function useIndustries() {
 interface RegionParam {
   stateCode?: string;
   countyCodes?: string[];
+  townCodes?: string[];
 }
 
 // How many entities each option of a type's filter dropdown would find: in the
@@ -93,10 +95,12 @@ export function useOptionCounts(type: EntityType, region?: RegionParam): UseQuer
   });
 }
 
-// The selected counties, sorted so the same counties in another order share a
-// cache entry, or the state; undefined with no state.
+// The selected towns, else counties, sorted so the same picks in another order
+// share a cache entry, or the state; undefined with no state. The editor clears
+// towns a block cannot take (townPickBlocker), so towns here always apply.
 function regionCodes(region?: RegionParam): string[] | undefined {
   if (!region?.stateCode) return undefined;
+  if (region.townCodes?.length) return [...region.townCodes].sort();
   return region.countyCodes?.length ? [...region.countyCodes].sort() : [region.stateCode];
 }
 
@@ -148,6 +152,34 @@ export function useMaterialTypes(region?: RegionParam) {
     staleTime: Infinity,
     retry: 1,
     placeholderData: FALLBACK_MATERIAL_TYPES,
+  });
+}
+
+export interface Town {
+  code: string;
+  // "Bar Harbor town": the graph's label up to the county.
+  name: string;
+  countyCode: string;
+}
+
+// The towns of the picked counties, fetched when a county is picked. The
+// label carries the county and state ("Bar Harbor town, Hancock County,
+// Maine"); the dropdown groups by county, so only the town part is kept.
+export function useTowns(countyCodes: string[]) {
+  const sorted = [...countyCodes].sort();
+  return useQuery<Town[]>({
+    queryKey: ['towns', sorted.join(',')],
+    queryFn: async () => {
+      const rows = await executeSparql('spatialkg', buildDiscoverTownsQuery(sorted));
+      return rows.flatMap((r): Town[] => {
+        const code = r.town?.match(/geoId\/(\d+)$/)?.[1];
+        const countyCode = r.county?.match(/administrativeRegion\.USA\.(\d+)$/)?.[1];
+        if (!code || !countyCode) return [];
+        return [{ code, name: (r.townName ?? code).split(',')[0].trim(), countyCode }];
+      });
+    },
+    enabled: sorted.length > 0,
+    staleTime: Infinity,
   });
 }
 

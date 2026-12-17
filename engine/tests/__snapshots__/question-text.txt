@@ -97,6 +97,10 @@
   What sample results in Maine are groundwater-connected to facilities?
 ## REPRESENTATIVE: wells groundwaterConnected wells
   What wells in Maine are groundwater-connected to wells in Maine?
+## REPRESENTATIVE: samples in a town downstream of facilities
+  What sample results in Maine are downstream of facilities in Maine?
+## REPRESENTATIVE: wells in two towns near facilities
+  What wells in Illinois are within at most 1 mile of facilities in Illinois?
 ## CRITICAL: facilities upstream from streams
   What facilities in Maine are upstream from streams and flowlines?
 ## CRITICAL: facilities upstream from PFOS samples in York and Cumberland, facilities left empty

@@ -1,6 +1,7 @@
 import type { AnalysisQuestion, EntityBlock, EntityType, SpatialRelationship } from './types/query';
 import { ENTITY_TYPES, entityFor } from './entities';
 import type { FilterSlot } from './entities/types';
+import { townPickBlocker } from './towns';
 
 // Stage 1 of a run: the question in the terms the rest of the engine works in.
 //
@@ -77,15 +78,23 @@ const FILTER_SLOTS: FilterSlot[] = [
 // The block with only its own type's filter slot. A leftover slot (an older
 // save, a published link) reaches no query; dropping it here means nothing
 // past this point can read it, and the cache key ignores it too (cacheKey.ts).
+// Towns a block cannot take (townPickBlocker) go the same way, so it answers
+// for its counties.
 export function ownSlotOnly(block: EntityBlock): EntityBlock {
   const own = entityFor(block.type).filterSlot;
   const out: EntityBlock = { ...block };
   for (const slot of FILTER_SLOTS) if (slot !== own) delete out[slot];
+  if (out.region?.townCodes && townPickBlocker(block.type, out.region.stateCode)) {
+    out.region = { ...out.region };
+    delete out.region.townCodes;
+    delete out.region.townLabels;
+  }
   return out;
 }
 
 function regionCodes(block: EntityBlock): string[] | undefined {
   const region = block.region;
+  if (region?.townCodes?.length) return region.townCodes;
   if (region?.countyCodes?.length) return region.countyCodes;
   if (region?.stateCode) return [region.stateCode];
   return undefined;

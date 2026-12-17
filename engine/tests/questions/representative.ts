@@ -401,4 +401,23 @@ export const REPRESENTATIVE: NamedQuestion[] = [
       blockC: { type: 'wells', region: { stateCode: '23', countyCodes: ['23011'] } },
     },
   },
+  // A town region: Data Commons IRIs, the entity's own town link, and the town
+  // side fenced in a sub-SELECT (engine/templates/fusedQueries.ts). Samples
+  // take towns in Maine, so this covers the state rule too.
+  {
+    name: 'samples in a town downstream of facilities',
+    question: {
+      blockA: { type: 'samples', region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300902865'] } },
+      relationship: { type: 'downstream' },
+      blockC: { type: 'facilities', region: { stateCode: '23', countyCodes: ['23009'] } },
+    },
+  },
+  {
+    name: 'wells in two towns near facilities',
+    question: {
+      blockA: { type: 'wells', region: { stateCode: '17', countyCodes: ['17031'], townCodes: ['1703124582', '1703153013'] } },
+      relationship: { type: 'near', hops: 0 },
+      blockC: { type: 'facilities', region: { stateCode: '17', countyCodes: ['17031'] } },
+    },
+  },
 ];

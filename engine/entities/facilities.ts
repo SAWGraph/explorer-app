@@ -25,6 +25,8 @@ export const facilities: EntityModule = {
     endpoint: 'federation',
     buildQuery: (iris, block) => buildFacilitiesByIri(iris, block.facilityFilters),
   },
+  // 99.9% of facilities link to their town in every selectable state (2026-11-07).
+  townLinks: 'all',
   iriVar,
   // With no industry filter every facility counts, coded or not: about three
   // of every four have no NAICS code (Cumberland: 603 with a code of 2,203,

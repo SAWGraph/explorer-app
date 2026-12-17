@@ -40,6 +40,7 @@ vi.mock('../hooks/useDiscoveryQueries', () => {
     useSubstances: none,
     useMaterialTypes: none,
     useCounties: none,
+    useTowns: none,
     useWellClassifications: none,
   };
 });

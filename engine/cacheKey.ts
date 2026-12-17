@@ -28,6 +28,7 @@ const DATA_VERSION = '2026-11b';
 // re-picking the same county with different label text must not miss the cache.
 const DISPLAY_ONLY = new Set([
   'countyLabels',
+  'townLabels',
   'substanceLabels',
   'materialTypeLabels',
   'industryLabels',
@@ -37,7 +38,7 @@ const DISPLAY_ONLY = new Set([
 // Filter arrays are sets — order is a UI artefact of the click sequence.
 const UNORDERED_ARRAYS = new Set([
   'countyCodes',
-  'countySubdivisionURIs',
+  'townCodes',
   'substances',
   'materialTypes',
   'industryCodes',

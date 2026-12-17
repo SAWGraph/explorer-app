@@ -79,9 +79,38 @@ function sideBody(block: EntityBlock, regionCodes: string[] | undefined): string
       ${bind}`;
 }
 
+// A state is 2 digits, a county 5, a town (Data Commons geoId) 10. Towns exist
+// only as Data Commons IRIs (docs/SCHEMA.md, Administrative regions).
+export function regionIri(code: string): string {
+  if (!/^\d+$/.test(code)) throw new Error(`Not a region code: ${code}`);
+  return code.length > 5
+    ? `<https://datacommons.org/browser/geoId/${code}>`
+    : `kwgr:administrativeRegion.USA.${code}`;
+}
+
+export function isTownRegion(regionCodes: string[] | undefined): boolean {
+  return Boolean(regionCodes?.length) && regionCodes!.every((c) => c.length > 5);
+}
+
+// A town region on a town-linked type: the entity links to one of the towns.
+// The direct link, not the county check's administrativePartOf path, since the
+// linked subdivision is the town itself. On any other type (the UI never sends
+// one, and normalise drops it) the cell check stands alone.
+function townLinkCheck(
+  block: EntityBlock,
+  suffix: string,
+  anyOf: (v: string) => { values: string; region: string },
+): string {
+  if (!entityFor(block.type).townLinks) return '';
+  const entity = entityFor(block.type);
+  const match = anyOf(`?_town${suffix}`);
+  return `${match.values}${entity.iriVar(suffix)} spatial:connectedTo ${match.region} .`;
+}
+
 // Restricts a block's cell to the region. A type whose entity can sit in a cell
 // that crosses the region's edge adds its own check that the entity itself is
-// inside (wells, aquifers: subdivisionRegionCheck in engine/entities/types.ts).
+// inside (wells, aquifers: subdivisionRegionCheck in engine/entities/types.ts),
+// and a town region checks the entity's own town link.
 function regionClause(
   block: EntityBlock,
   regionCodes: string[] | undefined,
@@ -89,11 +118,16 @@ function regionClause(
   suffix: string,
 ): string {
   if (!regionCodes?.length) return '';
-  const iris = regionCodes.map((c) => `kwgr:administrativeRegion.USA.${c}`);
+  const iris = regionCodes.map(regionIri);
   const anyOf = (v: string) =>
     iris.length === 1 ? { values: '', region: iris[0] } : { values: `VALUES ${v} { ${iris.join(' ')} }\n      `, region: v };
   const cell = anyOf(`?_region${suffix}`);
   const cellClause = `${cell.values}${s2Var} spatial:connectedTo ${cell.region} .`;
+  if (isTownRegion(regionCodes)) {
+    const link = townLinkCheck(block, suffix, anyOf);
+    return link ? `${cellClause}
+      ${link}` : cellClause;
+  }
   const entityCheck = entityFor(block.type).regionCheck?.(suffix, anyOf);
   if (!entityCheck) return cellClause;
   return `${cellClause}
@@ -226,12 +260,27 @@ function boundedTrace(
 // rows and "samples >= 4 ng/L near wells" did not finish in 90s; collapsed
 // first it answered in under 3s with the same 407 points (issue #82, #94).
 //
+// A town side is fenced the same way, for speed rather than rows: written
+// inline after the other side, its town link made "samples in Bar Harbor
+// downstream of facilities" take 31.5 to 37.7s, fenced 2.7 to 4.3s, and
+// "samples in Portland near facilities" 8.0s against 1.0s, same rows (live,
+// 2026-12-16). A fence is an optimiser barrier, and one around a county side
+// broke 7 shapes (docs/DEBUGGING.md, 2026-09-17), so only town sides get it:
+// a town is small by construction (largest measured, 1,472 facilities in Niles
+// township), and county sides keep their text.
+//
 // `lines` carries the cell type, the region and any IRI pin: QLever evaluates
 // the subquery on its own, so a region left outside would make it list every
 // matching entity in the graph. Null for a side that is already one row per
-// entity and cell, which keeps its text unchanged.
-function collapsedSide(block: EntityBlock, suffix: string, s2Var: string, lines: string): string | null {
-  if (!entityFor(block.type).fansOut(block)) return null;
+// entity and cell and has no town region, which keeps its text unchanged.
+function collapsedSide(
+  block: EntityBlock,
+  region: string[] | undefined,
+  suffix: string,
+  s2Var: string,
+  lines: string,
+): string | null {
+  if (!entityFor(block.type).fansOut(block) && !isTownRegion(region)) return null;
   return `{ SELECT DISTINCT ${iriVarOf(block, suffix)} ${s2Var} WHERE {
       ${lines}
       } }`;
@@ -305,8 +354,8 @@ function buildFusedWhereBody(opts: FusedBodyOpts): string {
   const targetPinLines = pinValues(iriVarOf(opts.target, 'C'), opts.targetIris);
   // A collapsed side carries its pin inside, so it is not written again where
   // the pin otherwise goes.
-  const anchorCollapsed = collapsedSide(opts.anchor, 'A', '?s2anchor', anchorPinLines + anchorCell);
-  const targetCollapsed = collapsedSide(opts.target, 'C', '?s2target', targetPinLines + targetCell);
+  const anchorCollapsed = collapsedSide(opts.anchor, opts.anchorRegion, 'A', '?s2anchor', anchorPinLines + anchorCell);
+  const targetCollapsed = collapsedSide(opts.target, opts.targetRegion, 'C', '?s2target', targetPinLines + targetCell);
   const anchorPin = anchorCollapsed ? '' : anchorPinLines;
   const targetPin = targetCollapsed ? '' : targetPinLines;
   const anchorSide = anchorCollapsed ?? anchorCell;

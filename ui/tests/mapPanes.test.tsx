@@ -76,6 +76,7 @@ const everyLayer: MapLayerData = {
   wells: [point('well', 'well', 44.04)],
   streams: [line('stream', 'stream')],
   regionBoundaries: [polygon('county', 'regionBoundary')],
+  townBoundaries: [polygon('town', 'regionBoundary')],
   linkAquifers: [{ ...polygon('linkAquifer', 'linkAquifer'), properties: { type: 'linkAquifer', name: 'linkAquifer', aquiferType: 'sand and gravel', links: 'Links 13 samples ↔ 16 wells' } }],
   matchedAquiferIris: [],
 };
@@ -142,7 +143,7 @@ it('has a fixture for every data layer, so the checks below cover each one', () 
 it('opens every popup and tooltip above all data, and keeps each layer in its own pane', async () => {
   renderMap(everyLayer);
   await toggle(/Region Boundaries/);
-  await waitForFeatures(9);
+  await waitForFeatures(10);
 
   const top = { popup: 'popup', tooltip: 'tooltip' };
   expect(panes()).toEqual({
@@ -154,6 +155,7 @@ it('opens every popup and tooltip above all data, and keeps each layer in its ow
     well: { shape: 'wells', ...top },
     stream: { shape: 'streams', ...top },
     county: { shape: 'region', ...top },
+    town: { shape: 'region', ...top },
     linkAquifer: { shape: 'linkAquifer', ...top },
   });
 });
@@ -176,7 +178,7 @@ it('stacks the panes in a fixed order, bottom to top', () => {
 // popups also had a 400px outer scroll around their own table scroll (#88).
 it('caps every popup to the size of the map it opens in', async () => {
   renderMap(everyLayer);
-  await waitForFeatures(8);
+  await waitForFeatures(9);
   const capsAt = (width: number, height: number) => {
     // A fresh point each call, as Leaflet's own getSize() returns: callers mutate it.
     vi.spyOn(map, 'getSize').mockImplementation(() => L.point(width, height));
@@ -234,7 +236,7 @@ it('keeps popups and fitted results clear of the banner and the open panels, the
   await screen.findByText(/Aquifers/);
   vi.spyOn(map, 'getSize').mockImplementation(() => L.point(1396, 846));
   rerender(withBanner(everyLayer));
-  await waitForFeatures(8);
+  await waitForFeatures(9);
 
   // The banner ends 70px down: 70 + 8. Map Layers spans x 1136 to 1386 of a
   // 1396px map: 1396 - 1136 + 8.
@@ -279,7 +281,7 @@ it('reserves nothing for an open panel that would leave too little of the map', 
       <ResultsMap layers={everyLayer} />
     </QueryClientProvider>,
   );
-  await waitForFeatures(8);
+  await waitForFeatures(9);
 
   expect(fitBounds.mock.calls[fitBounds.mock.calls.length - 1][1]!.paddingBottomRight).toEqual(L.point(50, 50));
   let facility: L.Marker | undefined;
@@ -301,7 +303,7 @@ it('re-reads the map size whenever its container resizes', () => {
   expect(invalidateSize).toHaveBeenCalledWith({ debounceMoveend: true });
 });
 
-const onlyCounties: MapLayerData = { ...everyLayer, samples: [], facilities: [], waterBodies: [], wells: [], streams: [], linkAquifers: [] };
+const onlyCounties: MapLayerData = { ...everyLayer, samples: [], facilities: [], waterBodies: [], wells: [], streams: [], linkAquifers: [], townBoundaries: [] };
 const regionBox = async () => (await screen.findByText(/Region Boundaries/)).closest('label')!.querySelector('input')!;
 const counties = () => {
   let n = 0;
@@ -371,7 +373,7 @@ it('draws aquifers in aquiferPane, under streams and counties, and leaves nothin
 // sides, and each says what it links (plan decision 14).
 it('says what each link aquifer links, in its popup', async () => {
   renderMap(everyLayer);
-  await waitForFeatures(8);
+  await waitForFeatures(9);
   map.eachLayer((layer) => {
     if (layer.getTooltip()?.getElement()?.textContent === 'linkAquifer') layer.openPopup();
   });
