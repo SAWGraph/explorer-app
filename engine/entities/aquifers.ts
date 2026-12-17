@@ -1,6 +1,6 @@
 import type { AquiferFilters } from '../types/query';
 import { AQUIFER_TYPE_VALUES, buildAquifersByIri } from '../templates/aquifers';
-import { ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
+import { csvTail, ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
 
 const LABEL = 'ground water aquifers';
 
@@ -35,6 +35,11 @@ export const aquifers: EntityModule = {
   singular: 'aquifer',
   isPoint: false,
   isFlowline: false,
+  // The map draws aquifers from a bundled file, not the result: no geometry.
+  csv: {
+    iri: 'aquifer',
+    columns: { aquifer_type: (rows) => csvTail(rows[0]?.aquiferType) },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'hydrologykg',

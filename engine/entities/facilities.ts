@@ -4,6 +4,7 @@ import { buildFacilitiesByIri } from '../templates/hydrate';
 import { NAICS_SECTOR_SHORT } from '../constants/naics';
 import { KNOWN_PFAS_USE_LISTS, PFAS_USE_TERM, pfasUseList } from '../constants/pfasUseLists';
 import { anyRegionLinkCheck, ownFilterSet, type EntityModule } from './types';
+import type { SparqlRow } from '../types/sparql';
 import { LIST_THRESHOLD, namedOrCounted } from './wording';
 
 const LABEL = 'facilities';
@@ -21,6 +22,15 @@ export const facilities: EntityModule = {
   singular: 'facility',
   isPoint: true,
   isFlowline: false,
+  csv: {
+    iri: 'facility',
+    name: 'facilityName',
+    wkt: 'facWKT',
+    columns: {
+      industry_codes: (rows) => industries(rows).map((i) => naicsCode(i.code)).join(';'),
+      industry_names: (rows) => industries(rows).map((i) => i.name.trim()).join(';'),
+    },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'federation',
@@ -131,3 +141,16 @@ function describePfasUse(
   if (!others.length) return listed;
   return `${listed} or ${others.length > LIST_THRESHOLD ? `${others.length} other industries` : others.join(', ')}`;
 }
+
+// A facility's industry codes, once each (the details step repeats a facility
+// per code and per cell), lowest code first as the popup lists them.
+function industries(rows: SparqlRow[]): { code: string; name: string }[] {
+  const byCode = new Map<string, string>();
+  for (const r of rows) if (r.industryCode && !byCode.has(r.industryCode)) byCode.set(r.industryCode, r.industryName ?? '');
+  return [...byCode]
+    .map(([code, name]) => ({ code, name }))
+    .sort((a, b) => naicsCode(a.code).localeCompare(naicsCode(b.code)));
+}
+
+// "562212" from http://w3id.org/fio/v1/naics#NAICS-562212.
+const naicsCode = (iri: string): string => iri.split('-').pop() ?? iri;

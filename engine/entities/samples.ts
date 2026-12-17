@@ -2,7 +2,7 @@ import type { SampleFilters } from '../types/query';
 import { buildSampleFilterClauses, needsUnitJoin, resultValueClauses } from '../templates/samples';
 import { buildSamplesByIri } from '../templates/hydrate';
 import { FALLBACK_MATERIAL_TYPES } from '../constants/materialTypes';
-import type { EntityModule } from './types';
+import { csvField, type EntityModule } from './types';
 import { LIST_THRESHOLD, extractLabel, summarize } from './wording';
 
 const LABEL = 'sample results';
@@ -51,6 +51,18 @@ export const samples: EntityModule = {
   isFlowline: false,
   // By IRI on federation, in request-size chunks (planner.ts iriScopes).
   // Re-deriving the trace here is what used to time out.
+  csv: {
+    iri: 'sp',
+    name: 'samplePointName',
+    wkt: 'spWKT',
+    columns: {
+      result_count: csvField('resultCount'),
+      sample_count: csvField('sampleCount'),
+      max_result: csvField('max'),
+      substances: (rows) => (rows[0]?.substances ?? '').split('; ').filter(Boolean).join(';'),
+      materials: (rows) => (rows[0]?.materials ?? '').split('; ').filter(Boolean).join(';'),
+    },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'federation',

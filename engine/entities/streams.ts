@@ -1,7 +1,7 @@
 import type { StreamFilters } from '../types/query';
 import { buildStreamsByIri } from '../templates/hydrate';
 import { STREAM_FTYPES } from '../constants/featureTypes';
-import { ownFilterSet, type EntityModule } from './types';
+import { csvField, ownFilterSet, type EntityModule } from './types';
 import { ftypeLabels, namedOrCounted } from './wording';
 
 const LABEL = 'streams and flowlines';
@@ -25,6 +25,12 @@ export const streams: EntityModule = {
   singular: 'stream',
   isPoint: false,
   isFlowline: true,
+  csv: {
+    iri: 'flowline',
+    name: 'streamName',
+    wkt: 'flowlineWKT',
+    columns: { flow_type: csvField('fl_type') },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'hydrologykg',
