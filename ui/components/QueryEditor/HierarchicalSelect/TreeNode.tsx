@@ -1,6 +1,6 @@
 import { useRef, useEffect } from 'react';
 import type { NaicsTreeNode } from './useNaicsTree';
-import { getCheckState } from './useNaicsTree';
+import { getCheckState, isUnavailableNode } from './useNaicsTree';
 
 interface TreeNodeProps {
   node: NaicsTreeNode;
@@ -39,13 +39,13 @@ export function TreeNode({
   const isThisOrAncestorSelected = isAncestorSelected || checkState === 'checked';
 
   const count = node.noCount ? undefined : counts?.get(node.code);
-  const dimmed = counts !== undefined && !node.noCount && (!count || count === 0);
+  const unavailable = isUnavailableNode(node, counts, allSelectedCodes);
   const showLabelOnly = labelOnly || node.labelOnly;
 
   return (
     <>
       <div
-        className={`hs-tree-node${dimmed ? ' hs-tree-node--dimmed' : ''}`}
+        className={`hs-tree-node${unavailable ? ' hs-tree-node--unavailable' : ''}`}
         style={{ paddingLeft: `${depth * 20 + 8}px` }}
       >
         {hasChildren ? (
@@ -69,7 +69,7 @@ export function TreeNode({
             type="checkbox"
             className="hs-tree-checkbox"
             checked={checkState === 'checked'}
-            disabled={isAncestorSelected}
+            disabled={isAncestorSelected || unavailable}
             onChange={() => onToggleSelect(node.code)}
           />
           <span>

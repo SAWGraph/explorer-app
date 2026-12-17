@@ -27,11 +27,12 @@ const PARENTS = SURFACE_WATER_GROUPS.map((g) => g.code);
 
 export function SurfaceWaterFilters({ type, ftypes = [], onChange, region }: SurfaceWaterFiltersProps) {
   // FTYPE values differ between the two parents, so one map holds both. The
-  // tree sums each parent from its children.
+  // tree sums each parent from its children. Both or none: a type missing from
+  // a half-loaded map would read as having none and be disabled.
   const { data: waterBodyCounts } = useOptionCounts('waterBodies', region);
   const { data: streamCounts } = useOptionCounts('streams', region);
   const counts = useMemo(
-    () => (waterBodyCounts || streamCounts ? { ...waterBodyCounts, ...streamCounts } : undefined),
+    () => (waterBodyCounts && streamCounts ? { ...waterBodyCounts, ...streamCounts } : undefined),
     [waterBodyCounts, streamCounts],
   );
 
