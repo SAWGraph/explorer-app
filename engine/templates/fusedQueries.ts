@@ -65,6 +65,23 @@ export function buildOptionCountQuery(type: EntityType, regionCodes: string[] | 
   `;
 }
 
+// How many facilities each suspected PFAS-use list would find, in the region or
+// nationwide: the Industry dropdown's numbers for its list entries. The same
+// bind a question with every list picked sends, grouped by list, so a count is
+// what ticking that list alone returns.
+export function buildPfasListCountQuery(listIris: string[], regionCodes: string[] | undefined): string {
+  const block: EntityBlock = { type: 'facilities', facilityFilters: { pfasLists: listIris } };
+  const facility = entityFor('facilities');
+  return `
+    ${PREFIXES}
+    SELECT (?_pfasListP AS ?option) (COUNT(DISTINCT ${facility.iriVar('P')}) AS ?count) WHERE {
+      ?s2probe rdf:type kwg-ont:S2Cell_Level13 .
+      ${regionClause(block, regionCodes, '?s2probe', 'P')}
+      ${bindInCell(block, '?s2probe', 'P')}
+    } GROUP BY ?_pfasListP
+  `;
+}
+
 // One side on its own: its cells in its region, its entities in them, its
 // filters. The probe lists entity IRIs, and the list it returns becomes the
 // chunk membership (engine/slicing.ts). A narrowing join here removes entities

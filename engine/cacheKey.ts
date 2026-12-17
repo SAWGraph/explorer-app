@@ -32,6 +32,7 @@ const DISPLAY_ONLY = new Set([
   'substanceLabels',
   'materialTypeLabels',
   'industryLabels',
+  'pfasListLabels',
   'wellCategoryLabels',
 ]);
 
@@ -42,6 +43,7 @@ const UNORDERED_ARRAYS = new Set([
   'substances',
   'materialTypes',
   'industryCodes',
+  'pfasLists',
   'waterTypes',
   'ftypes',
   'wellCategories',

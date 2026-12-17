@@ -1,6 +1,9 @@
+import { useMemo } from 'react';
 import { HierarchicalSelect } from './HierarchicalSelect/HierarchicalSelect';
 import type { FacilityFilters as FacilityFiltersType, RegionFilter } from '../../../engine/types/query';
-import { useIndustries, useOptionCounts } from '../../hooks/useDiscoveryQueries';
+import { useIndustries, useOptionCounts, usePfasListCounts, usePfasUseLists } from '../../hooks/useDiscoveryQueries';
+import { FALLBACK_PFAS_USE_MEMBERSHIP } from '../../../engine/constants/pfasUseLists';
+import { filtersFrom, pfasUseItems, selectedCodes } from './pfasUseTree';
 
 interface FacilityFiltersProps {
   value?: FacilityFiltersType;
@@ -10,18 +13,36 @@ interface FacilityFiltersProps {
 
 export function FacilityFilters({ value, onChange, region }: FacilityFiltersProps) {
   const { data: industries = [] } = useIndustries();
+  const { data: membership = FALLBACK_PFAS_USE_MEMBERSHIP } = usePfasUseLists();
+  const listIris = useMemo(() => membership.lists.map((list) => list.iri), [membership]);
   const { data: counts } = useOptionCounts('facilities', region);
+  const { data: listCounts } = usePfasListCounts(listIris, region);
+
+  // The suspected PFAS-use group first, then the NAICS tree. With explicit
+  // parents in the list buildTree keeps the order as given, so the NAICS items
+  // go in parents first (shorter codes first), as it sorts them on its own.
+  const items = useMemo(
+    () => [
+      ...pfasUseItems(membership, Boolean(listCounts)),
+      ...[...industries].sort((a, b) => a.code.length - b.code.length || a.code.localeCompare(b.code)),
+    ],
+    [membership, listCounts, industries],
+  );
+  const allCounts = useMemo(
+    () => (counts || listCounts ? { ...counts, ...listCounts } : undefined),
+    [counts, listCounts],
+  );
 
   return (
     <div className="facility-filters">
       <div className="filter-field">
         <label>Industry (NAICS):</label>
         <HierarchicalSelect
-          items={industries}
-          selectedCodes={value?.industryCodes ?? []}
-          onChange={(codes, labels) => onChange({ ...value, industryCodes: codes, industryLabels: labels })}
+          items={items}
+          selectedCodes={selectedCodes(value, membership)}
+          onChange={(codes, labels) => onChange({ ...value, ...filtersFrom(codes, labels, membership) })}
           placeholder="Any industry..."
-          counts={counts}
+          counts={allCounts}
         />
       </div>
     </div>

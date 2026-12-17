@@ -5,6 +5,7 @@ import type { MapFeature, SamplePointDetail, SampleRecord } from '../../../engin
 import { useSampleDetails } from '../../hooks/useSampleDetails';
 import { useQueryStore } from '../../store/queryStore';
 import { UNKNOWN_INDUSTRY } from './facilityIndustry';
+import { PfasUseLine } from './PfasUseLine';
 import { safeHref } from '../../utils/safeHref';
 
 interface IriLinkProps {
@@ -271,7 +272,8 @@ export function MapPopupContent({ feature, isOpen = true }: MapPopupProps) {
                 {industries.length === 0 && UNKNOWN_INDUSTRY}
                 {industries.map((industry) => (
                   <div key={industry.code}>
-                    {industry.name || 'Industry'} (NAICS {industry.code.split('-').pop()})
+                    <span>{industry.name || 'Industry'} (NAICS {industry.code.split('-').pop()})</span>
+                    <PfasUseLine code={industry.code} />
                   </div>
                 ))}
               </td>

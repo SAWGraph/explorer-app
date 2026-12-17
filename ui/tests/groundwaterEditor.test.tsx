@@ -22,6 +22,8 @@ vi.mock('../hooks/useDiscoveryQueries', () => {
     useTowns: none,
     useWellClassifications: none,
     useOptionCounts: none,
+    usePfasUseLists: () => ({ data: undefined }),
+    usePfasListCounts: () => ({ data: undefined }),
   };
 });
 

@@ -29,6 +29,10 @@ _Avoid_: aquifer (for the group)
 An aquifer that covers more than about 1,000 km², such as a bedrock aquifer under half of a state. Groundwater-connected does not link through one, because nearly everything in the state sits on it.
 _Avoid_: big aquifer, large aquifer
 
+**Suspected PFAS-use industry**:
+A NAICS industry that at least one of six agencies or studies (ECOS, EPA OECA, EPA OLEM, EPA OAR, the Minnesota PCA, Salvatore et al. 2022) names as a potential PFAS user. A facility is suspected of PFAS use when one of its industries, or a parent code of one, is on a list. The lists disagree more than they agree: 37% of matched facilities are on one list only, and one code (325510, paint and coating) is on all six. The app keeps the list names visible for that reason. FIO calls the lists industry collections by PFAS contamination concern (`fio-pfas:IndustryCollectionByPFASContaminationConcern`).
+_Avoid_: PFAS industry, PFAS contamination concern, potential PFAS user (in app copy)
+
 **Cold run**:
 A timed run of a query in which the server computed the expensive work fresh instead of reading it from its cache. Small shared parts (all flowlines, all cells of a state) may still come from the cache, as they do for a user's first run of a question.
 _Avoid_: uncached run, clean run

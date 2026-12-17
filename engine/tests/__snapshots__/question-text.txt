@@ -73,6 +73,10 @@
   What PFHpA Groundwater sample results (4-100 ng/L, detections only) in Maine are downstream of facilities?
 ## REPRESENTATIVE: filter: facilities (industry)
   What sample results in Maine are within at most 2 miles of 562212 facilities?
+## REPRESENTATIVE: filter: facilities (suspected PFAS-use list)
+  What sample results in Maine are within at most 2 miles of facilities in suspected PFAS-use industries (ECOS)?
+## REPRESENTATIVE: filter: facilities (list and industry, upstream)
+  What facilities in suspected PFAS-use industries (OLEM, MN) or 562212 in Maine are upstream from streams and flowlines?
 ## REPRESENTATIVE: filter: waterBodies (ftype)
   What 390 surface water bodies in Maine are within at most 2 miles of facilities?
 ## REPRESENTATIVE: filter: wells (category)
@@ -203,6 +207,10 @@
   What Solid Waste Landfill facilities are within at most 2 miles of sample results?
 ## FILTER C: facilities: industry
   What sample results are within at most 2 miles of Solid Waste Landfill facilities?
+## FILTER A: facilities: suspected PFAS-use list
+  What facilities in suspected PFAS-use industries (ECOS) are within at most 2 miles of sample results?
+## FILTER C: facilities: suspected PFAS-use list
+  What sample results are within at most 2 miles of facilities in suspected PFAS-use industries (ECOS)?
 ## FILTER A: waterBodies: water type
   What Lake / Pond surface water bodies are within at most 2 miles of sample results?
 ## FILTER C: waterBodies: water type

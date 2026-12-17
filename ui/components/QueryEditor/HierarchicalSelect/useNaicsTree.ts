@@ -2,13 +2,25 @@ import { useMemo } from 'react';
 
 // Any flat list that forms a tree. NAICS derives the tree from code prefixes;
 // callers with no such convention (material types) pass `parent` explicitly.
-export interface TreeItem {
+export interface TreeItem extends ItemDisplay {
   code: string;
   label: string;
   parent?: string;
 }
 
-export interface NaicsTreeNode {
+// Per-item display, for an entry that does not read like the rest of the tree:
+// the suspected PFAS-use lists inside the NAICS tree are IRIs, not codes.
+export interface ItemDisplay {
+  // Show the label alone, never the code.
+  labelOnly?: boolean;
+  // Hover text for the entry.
+  title?: string;
+  // No count for this entry, and none rolled up from its children: the lists
+  // overlap, so their sum is not the group's count.
+  noCount?: boolean;
+}
+
+export interface NaicsTreeNode extends ItemDisplay {
   code: string;
   label: string;
   children: NaicsTreeNode[];
@@ -37,6 +49,9 @@ export function buildTree(items: TreeItem[]): {
       code: ind.code,
       label: ind.label,
       children: [],
+      labelOnly: ind.labelOnly,
+      title: ind.title,
+      noCount: ind.noCount,
     };
     nodeMap.set(ind.code, node);
 
@@ -132,13 +147,13 @@ export function filterTree(
   function visit(node: NaicsTreeNode): NaicsTreeNode | null {
     const selfMatch =
       node.label.toLowerCase().includes(q) ||
-      (matchCode && node.code.toLowerCase().includes(q));
+      (matchCode && !node.labelOnly && node.code.toLowerCase().includes(q));
     const keptChildren = node.children
       .map(visit)
       .filter((c): c is NaicsTreeNode => c !== null);
     if (!selfMatch && keptChildren.length === 0) return null;
     if (keptChildren.length > 0) expand.add(node.code);
-    return { code: node.code, label: node.label, children: keptChildren };
+    return { ...node, children: keptChildren };
   }
 
   const out = roots.map(visit).filter((n): n is NaicsTreeNode => n !== null);
@@ -155,6 +170,7 @@ export function rollupCounts(
     for (const child of node.children) {
       sum += visit(child);
     }
+    if (node.noCount) return 0;
     result.set(node.code, sum);
     return sum;
   }

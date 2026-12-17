@@ -48,6 +48,11 @@ export interface SampleFilters {
 export interface FacilityFilters {
   industryCodes?: string[];
   industryLabels?: Record<string, string>; // code → label for display
+  // Suspected PFAS-use lists by IRI (engine/constants/pfasUseLists.ts). A
+  // facility matches when its industry is on any of them or among
+  // industryCodes: the two widen each other.
+  pfasLists?: string[];
+  pfasListLabels?: Record<string, string>; // IRI → graph label, for a list the app has no name for
 }
 
 export interface WaterBodyFilters {
