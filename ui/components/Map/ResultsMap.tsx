@@ -8,7 +8,7 @@ import { FacilityLayer } from './FacilityLayer';
 import { WaterBodyLayer } from './WaterBodyLayer';
 import { WellLayer } from './WellLayer';
 import { StreamLayer } from './StreamLayer';
-import { RegionBoundaryLayer } from './RegionBoundaryLayer';
+import { RegionBoundaryLayer, TownBoundaryLayer } from './RegionBoundaryLayer';
 import { AquiferBoundaryLayer } from './AquiferBoundaryLayer';
 import { LinkAquiferLayer } from './LinkAquiferLayer';
 import { MapCenterController } from './MapCenterController';
@@ -31,6 +31,7 @@ const LAYER_COMPONENTS: Record<string, ComponentType<{ features: MapFeature[] }>
   wells: WellLayer,
   streams: StreamLayer,
   regionBoundaries: RegionBoundaryLayer,
+  townBoundaries: TownBoundaryLayer,
   linkAquifers: LinkAquiferLayer,
 };
 

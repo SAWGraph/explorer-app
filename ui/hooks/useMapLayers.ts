@@ -19,6 +19,8 @@ export interface MapLayerData {
   wells: MapFeature[];
   streams: MapFeature[];
   regionBoundaries: MapFeature[];
+  // The picked towns' borders, on a run with towns.
+  townBoundaries: MapFeature[];
   // The aquifers that link the two sides of a groundwater-connected result.
   linkAquifers: MapFeature[];
   // KG IRIs of aquifers matched by the current query (empty when the query has
@@ -37,6 +39,7 @@ export function useMapLayers(result: PipelineResult | null, question: AnalysisQu
       wells: [],
       streams: [],
       regionBoundaries: [],
+      townBoundaries: [],
       linkAquifers: [],
       matchedAquiferIris: [],
     };
@@ -75,6 +78,7 @@ export function useMapLayers(result: PipelineResult | null, question: AnalysisQu
       wells: transformWellsToFeatures(wellRows),
       streams: transformFlowlinesToFeatures([...streamRows, ...flowlineRows]),
       regionBoundaries: transformRegionBoundaries(boundaryRows),
+      townBoundaries: transformRegionBoundaries(result.decoration.townBoundaries ?? []),
       linkAquifers:
         result.decoration.linkAquifers?.length
           ? transformLinkAquifersToFeatures(result.decoration.linkAquifers, { a: question.blockA.type, c: question.blockC.type })

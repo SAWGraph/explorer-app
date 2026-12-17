@@ -7,6 +7,7 @@ import { AquiferFilters } from './AquiferFilters';
 import { SurfaceWaterFilters } from './SurfaceWaterFilters';
 import { RegionSelector } from './RegionSelector';
 import { keepWellPicksForState } from '../../../engine/constants/wellClassifications';
+import { townPickBlocker } from '../../../engine/towns';
 import { useState } from 'react';
 
 interface EntityBlockProps {
@@ -29,10 +30,14 @@ export function EntityBlock({ label, value, onChange, pointTypesOnly }: EntityBl
     )
   );
 
+  // Towns stay with a type that can take them and go with one that cannot
+  // (water bodies, streams, samples outside the linked states).
   const handleTypeChange = (type: EntityBlockType['type']) => {
+    const region = value.region;
+    const dropTowns = region?.townCodes && townPickBlocker(type, region.stateCode);
     onChange({
       type,
-      region: value.region,
+      region: dropTowns ? { ...region, townCodes: undefined, townLabels: undefined } : region,
     });
   };
 

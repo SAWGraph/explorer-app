@@ -40,6 +40,8 @@ export const aquifers: EntityModule = {
     endpoint: 'hydrologykg',
     buildQuery: (iris) => buildAquifersByIri(iris),
   },
+  // Every aquifer links to each town it lies in (8,441 of 8,441, 2026-11-07).
+  townLinks: 'all',
   iriVar,
   bindInCell(block, s2Var, suffix) {
     const typeFilter = aquiferTypeFilter(block.aquiferFilters, suffix);

@@ -22,6 +22,11 @@ export interface EntityModule {
   readonly isFlowline: boolean;
   // How the details step loads this type.
   readonly details: DetailsLoad;
+  // Where this type's entities link to the town they sit in (a subdivision
+  // link, GLOSSARY.md), so a town pick is exact: every state, only the listed
+  // state FIPS codes, or absent for a type with no town links. Measured with
+  // `npm run subdivision-coverage` (docs/SCHEMA.md, Subdivision link coverage).
+  readonly townLinks?: 'all' | ReadonlySet<string>;
   // The variable a fused query binds this entity to, e.g. `?facilityA`.
   iriVar(suffix: string): string;
   // Binds the entity inside the S2 cell `s2Var`, with the block's filters, and

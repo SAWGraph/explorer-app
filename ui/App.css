@@ -489,6 +489,17 @@
   margin-bottom: 0.2rem;
 }
 
+.region-field-note {
+  margin: 0.2rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+}
+
+.hs-control.hs-control--disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 /* Relationship Selector */
 .relationship-selector {
   background: var(--color-green-50);

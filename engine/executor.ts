@@ -44,6 +44,8 @@ export interface SideCounts {
 export interface Decoration {
   boundaries: SparqlRow[];
   streamLines: SparqlRow[];
+  // The picked towns' borders, on a run with towns only.
+  townBoundaries?: SparqlRow[];
   linkAquifers?: SparqlRow[];
   skippedAquifers?: SparqlRow[];
 }
@@ -475,6 +477,7 @@ export async function executePipeline(
     decoration: {
       boundaries: context.results['GET_REGION_BOUNDARIES'] ?? [],
       streamLines: context.results['GET_FLOWLINE_GEOMETRIES'] ?? [],
+      ...(planned.has('GET_TOWN_BOUNDARIES') ? { townBoundaries: context.results['GET_TOWN_BOUNDARIES'] ?? [] } : {}),
       ...(planned.has('GET_LINK_AQUIFERS')
         ? {
             linkAquifers: context.results['GET_LINK_AQUIFERS'] ?? [],

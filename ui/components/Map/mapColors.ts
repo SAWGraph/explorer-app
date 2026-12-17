@@ -59,6 +59,8 @@ export const FACILITY_STROKE_DEFAULT = '#7a0e11';
 
 // Region boundaries
 export const REGION = { border: '#4a5568', fill: '#bdc3c7' };
+// Picked towns: solid and darker, over the dashed county outlines.
+export const TOWN = { border: '#2d3748', fill: '#bdc3c7' };
 
 // Log-scale breakpoints (ng/L) for PuOr 6-class mapping
 const CONCENTRATION_BREAKS = [0, 10, 50, 100, 500, 5000];

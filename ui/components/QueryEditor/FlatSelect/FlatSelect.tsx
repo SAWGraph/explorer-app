@@ -18,6 +18,9 @@ interface FlatSelectProps {
   isLoading?: boolean;
   isClearable?: boolean;
   searchable?: boolean;
+  // Greyed out and closed: nothing can be picked (the Town field for a type
+  // with no town links).
+  disabled?: boolean;
 }
 
 interface RenderEntry {
@@ -61,6 +64,7 @@ export function FlatSelect({
   isLoading = false,
   isClearable = true,
   searchable = true,
+  disabled = false,
 }: FlatSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [resizeTick, setResizeTick] = useState(0);
@@ -200,8 +204,9 @@ export function FlatSelect({
   return (
     <div className="hs-container" ref={triggerRef}>
       <div
-        className={`hs-control ${isOpen ? 'hs-control--focused' : ''}`}
-        onClick={() => setIsOpen((o) => !o)}
+        className={`hs-control ${isOpen ? 'hs-control--focused' : ''} ${disabled ? 'hs-control--disabled' : ''}`}
+        onClick={() => !disabled && setIsOpen((o) => !o)}
+        aria-disabled={disabled || undefined}
       >
         <div className="hs-value-container">
           {!hasValue && !query && <span className="hs-placeholder">{placeholder}</span>}

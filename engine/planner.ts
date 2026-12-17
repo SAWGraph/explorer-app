@@ -12,7 +12,7 @@ import {
   buildLinkAquifersQuery,
   buildSkippedAquifersQuery,
 } from './templates/fusedQueries';
-import { buildRegionBoundaryQuery } from './templates/spatial';
+import { buildRegionBoundaryQuery, buildTownBoundaryQuery } from './templates/spatial';
 import type { SparqlRunner } from './endpoint';
 import { GROUNDWATER_TYPES, normalise, type QuestionKind } from './question';
 import { divideDiscovery, divideIriList, irisFor, iriScopes, scopedRegions, type Scope } from './slicing';
@@ -44,7 +44,8 @@ export type PipelineStepType =
   | 'GET_FLOWLINE_GEOMETRIES'
   | 'GET_LINK_AQUIFERS'
   | 'GET_SKIPPED_AQUIFERS'
-  | 'GET_REGION_BOUNDARIES';
+  | 'GET_REGION_BOUNDARIES'
+  | 'GET_TOWN_BOUNDARIES';
 
 export interface PipelineStep {
   type: PipelineStepType;
@@ -380,6 +381,21 @@ function buildFusedSteps(question: AnalysisQuestion, { countSides = true }: Plan
       // County outlines never change within a session, and this step was
       // measured at 25.5s on a cold cache (docs/QUERY-SWEEP.md 3.8).
       cache: true,
+      optional: true,
+    });
+  }
+
+  // The picked towns' borders, over the county outlines. Not cached: the set
+  // changes with every pick. Towns a block cannot take were dropped in
+  // normalise, so only blocks that really answer for towns draw them.
+  const townCodes = [...new Set([anchorBlock, targetBlock].flatMap((b) => b.region?.townCodes ?? []))];
+  if (townCodes.length) {
+    steps.push({
+      type: 'GET_TOWN_BOUNDARIES',
+      endpoint: 'spatialkg',
+      description: 'Loading town borders',
+      after: [],
+      buildQuery: () => buildTownBoundaryQuery(townCodes),
       optional: true,
     });
   }

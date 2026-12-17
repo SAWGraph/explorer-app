@@ -567,7 +567,7 @@ Water bodies have no link to any administrative region, only to S2 cells (checke
 
 ### Subdivision link coverage
 
-A **subdivision link** (GLOSSARY.md) ties an entity to the county subdivision it sits in, which rolls up to its county and state. A region filter is exact only for a type that has them: wells use them since #96, every other type trusts the S2 cell, which lets in entities from across the county line. Measured for issue #123 with `npm run subdivision-coverage` (`engine/scripts/subdivision-coverage.mts`); paste its output over the tables below to refresh them.
+A **subdivision link** (GLOSSARY.md) ties an entity to the county subdivision it sits in, which rolls up to its county and state. A region filter is exact only for a type that has them: wells (#96), aquifers (#144) and facilities (#145) check them; samples, water bodies and streams trust the S2 cell, which lets in entities from across the county line. A town pick (the app's word for a subdivision) checks the link directly, so it is offered only for linked types: wells, facilities, aquifers, and samples in the six states at 90% or more (`engine/towns.ts`). Measured for issue #123 with `npm run subdivision-coverage` (`engine/scripts/subdivision-coverage.mts`); paste its output over the tables below to refresh them.
 
 Measured 2026-11-07 on federation (24.3 min). Two queries stalled (Montana facilities, Virginia wells); both answered when sent again by hand and are filled in.
 

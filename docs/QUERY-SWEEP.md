@@ -1045,3 +1045,65 @@ different SPARQL from `development`.
 
 The run 1 slowdowns did not repeat once the text matched `development` again.
 The Cumberland question swings widely on `development` too (28.6 to 197s).
+
+## Part 13: Town regions (2026-12-16)
+
+A block can name towns (county subdivisions) instead of counties, for the types
+that link to their town (`engine/towns.ts`). A town region binds the cell to the
+town's Data Commons IRI and checks the entity's own link
+(`?entity spatial:connectedTo <town>`), and the town side is fenced in its own
+sub-SELECT. County queries are byte-identical to before (the golden file gained
+only the two new town questions).
+
+### 13.1 Why the fence
+
+Written inline, like a county side, a town side of samples was slower than the
+county question. Discovery query alone, same rows:
+
+| Discovery query | Inline | Fenced |
+|---|---:|---:|
+| samples in Bar Harbor downstream of facilities (Hancock) | 31.5 to 37.7s | 2.7 to 4.3s |
+| samples in Portland near facilities (Cumberland) | 8.0s | 1.0s |
+
+Part 6 and `docs/DEBUGGING.md` (2026-09-17) record a fence around the
+constrained side that broke 7 county shapes with OOM, so only town sides are
+fenced. The same fence on the county trace above ran 16.2s to 2.7s with the same
+69 rows; that is not adopted here and needs its own sweep.
+
+### 13.2 Whole runs, fenced
+
+Through `runQuestion`, county twin first then town, no result cache, live on
+2026-12-16, from a scratch script (not kept in the repo).
+
+| Question | County | Town |
+|---|---:|---:|
+| wells in Bar Harbor near samples (Hancock) | 39.5s, 1,383 wells | 7.2s, 73 |
+| samples in Portland near facilities (Cumberland) | 19.4s, 492 samples | 8.9s, 26 |
+| facilities in Evanston + Niles near wells (Cook) | 28.9s, 40,383 | 5.5s, 1,766 |
+| wells (Cook) near facilities in Evanston + Niles | 34.1s, 27,792 | 5.1s, 532 |
+| aquifers in Gray near samples (Cumberland) | 30.9s, 25 | 4.2s, 1 |
+| samples in Bar Harbor downstream of facilities (Hancock) | 68.6s, 68 | 24.5s, 5 |
+| samples in Bar Harbor within 10 km downstream (Hancock) | 385.4s, 68 | 29.6s, 5 |
+| samples (Hancock) downstream of facilities in Bar Harbor | 57.7s, 68 | 12.2s, 5 |
+| facilities (Hancock) upstream of samples in Bar Harbor | 62.2s, 380 | 17.2s, 40 |
+| wells in Gray groundwater-connected to samples (Cumberland) | 20.2s, 1,739 | 23.5s, 93 |
+
+Every town question succeeded. Unfenced, the Bar Harbor downstream question took
+84.1s and the Portland one 24.5s. Town counts match the links measured directly:
+Bar Harbor 449 wells and 7 samples, Portland 26 samples, Evanston + Niles 1,879
+facilities.
+
+The county bounded trace (385.4s, 319.7s of it in one discovery step) is not
+touched by this change; it is the Part 10 shape on a cold server.
+
+### 13.3 Dropdowns and decoration
+
+| Query | Endpoint | Rows | Time |
+|---|---|---:|---:|
+| towns of Hancock | spatialkg | 41 | 0.10s |
+| towns of Cook + Cumberland + Penobscot | spatialkg | 127 | 0.12s |
+| borders of Evanston + Niles + Portland | spatialkg | 3 | 0.08s |
+| wells option counts, Bar Harbor | federation | 8 | 0.29s |
+| facilities option counts, Evanston + Niles | federation | 228 | 0.30s |
+| substances, Portland | federation | 62 | 2.45s |
+| material types, Bar Harbor | federation | 3 | 2.51s |
