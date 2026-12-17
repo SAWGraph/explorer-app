@@ -236,8 +236,13 @@
   cursor: pointer;
 }
 
-.export-dropdown-item:hover {
+.export-dropdown-item:hover:not(:disabled) {
   background: var(--color-gray-100);
+}
+
+.export-dropdown-item:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 /* Pipeline Progress Strip (full map overlay) */

@@ -4,7 +4,9 @@ import { entityFor } from './entities';
 import type { Industry, LatLon, MapFeature, SamplePointDetail, SampleRecord, SampleObservation } from './types/map';
 import { substanceLabel } from './constants/substances';
 
-function parseWKTPoint(wkt: string): LatLon | null {
+// Exported for the CSV export, which writes latitude and longitude columns:
+// coordinates flip from WKT order only here.
+export function parseWKTPoint(wkt: string): LatLon | null {
   const match = wkt.match(/POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/i);
   if (!match) return null;
   const lon = parseFloat(match[1]);
