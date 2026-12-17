@@ -1022,8 +1022,18 @@
   background: var(--color-gray-50);
 }
 
-.hs-tree-node--dimmed {
+.hs-tree-node--unavailable {
   opacity: 0.45;
+}
+
+/* No matches in the region: listed but not selectable */
+.hs-tree-node--unavailable .hs-tree-label,
+.hs-tree-node--unavailable .hs-tree-checkbox:disabled {
+  cursor: not-allowed;
+}
+
+.hs-tree-node--unavailable:hover {
+  background: transparent;
 }
 
 .hs-tree-arrow {

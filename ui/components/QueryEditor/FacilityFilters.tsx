@@ -28,8 +28,11 @@ export function FacilityFilters({ value, onChange, region }: FacilityFiltersProp
     ],
     [membership, listCounts, industries],
   );
+  // No NAICS counts yet means no counts at all: an industry missing from a
+  // partial map would read as having none and be disabled. The list entries
+  // carry noCount until their own counts arrive (pfasUseItems).
   const allCounts = useMemo(
-    () => (counts || listCounts ? { ...counts, ...listCounts } : undefined),
+    () => (counts ? { ...counts, ...listCounts } : undefined),
     [counts, listCounts],
   );
 
