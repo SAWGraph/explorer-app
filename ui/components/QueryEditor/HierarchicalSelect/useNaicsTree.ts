@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { isUnavailable } from '../optionAvailability';
 
 // Any flat list that forms a tree. NAICS derives the tree from code prefixes;
 // callers with no such convention (material types) pass `parent` explicitly.
@@ -133,6 +134,28 @@ export function getCheckState(
   if (selectedCount === 0) return 'unchecked';
   if (selectedCount === allDescs.length) return 'checked';
   return 'indeterminate';
+}
+
+// A node with no matches in the region, once the counts are in: listed but
+// disabled (isUnavailable). A node without a count of its own (noCount) is
+// unavailable only when it has children and every one of them is.
+export function isUnavailableNode(
+  node: NaicsTreeNode,
+  counts: Map<string, number> | undefined,
+  selectedCodes: Set<string>,
+): boolean {
+  if (node.noCount) {
+    return (
+      node.children.length > 0 &&
+      getCheckState(node, selectedCodes) === 'unchecked' &&
+      node.children.every((child) => isUnavailableNode(child, counts, selectedCodes))
+    );
+  }
+  return isUnavailable(
+    counts !== undefined && !node.noCount,
+    counts?.get(node.code),
+    getCheckState(node, selectedCodes) !== 'unchecked',
+  );
 }
 
 export function filterTree(

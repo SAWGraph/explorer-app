@@ -17,7 +17,7 @@ import {
 } from '../../engine/templates/regions';
 import { FALLBACK_NAICS, type NaicsIndustry } from '../../engine/constants/naics';
 import { FALLBACK_PFAS_USE_MEMBERSHIP, membershipFrom, type PfasUseMembership } from '../../engine/constants/pfasUseLists';
-import { FALLBACK_SUBSTANCES, resolveRetired, type Substance } from '../../engine/constants/substances';
+import { FALLBACK_SUBSTANCES, resolveRetired, substanceKey, type Substance } from '../../engine/constants/substances';
 import { FALLBACK_MATERIAL_TYPES, MATERIAL_GROUP_BY_PRIO, type MaterialType } from '../../engine/constants/materialTypes';
 import {
   FALLBACK_WELL_CLASSIFICATIONS,
@@ -146,47 +146,78 @@ function regionKey(region?: RegionParam): string {
   return regionCodes(region)?.join(',') ?? '';
 }
 
+// The region's own list first, as the region query orders it, then whatever
+// the nationwide list has that the region lacks, marked unobserved and without
+// a count. The menu shows these disabled, so users see what the region does not
+// cover rather than finding it missing.
+function withUnobserved<T extends { count?: number; unobserved?: boolean }>(
+  observed: T[],
+  all: T[],
+  key: (item: T) => string,
+): T[] {
+  const seen = new Set(observed.map(key));
+  const missing = all.filter((item) => !seen.has(key(item)));
+  return [...observed, ...missing.map((item) => ({ ...item, count: undefined, unobserved: true }))];
+}
+
+function substanceFrom(r: SparqlRow): Substance {
+  return {
+    // ponytail: first DTXSID only; every label maps to at most one today.
+    // Empty for substances with no DSSTox identifier.
+    uri: r.dtxsids?.split(' ')[0] ?? '',
+    label: resolveRetired(r.display_label) ?? '',
+    count: r.num ? Number(r.num) : undefined,
+  };
+}
+
+// A region-aware option list: nationwide with no region (the fallback when
+// that comes back empty); with one, the region's own list followed by the rest
+// of the nationwide list, unobserved (withUnobserved). Both queries run at
+// once: the nationwide lists are small and fast (169 substances and 171
+// material types, 0.2s live 2026-12-16), the region's take up to 26s. A failed
+// nationwide query adds nothing.
+async function regionalList<T extends { count?: number; unobserved?: boolean }>(
+  region: RegionParam | undefined,
+  build: (region?: RegionParam) => string,
+  fromRow: (row: SparqlRow) => T,
+  key: (item: T) => string,
+  fallback: T[],
+): Promise<T[]> {
+  if (!regionKey(region)) {
+    const rows = await executeSparql('sawgraph', build());
+    return rows.length ? rows.map(fromRow) : fallback;
+  }
+  const [rows, all] = await Promise.all([
+    executeSparql('federation', build(region)),
+    executeSparql('sawgraph', build()).catch((): SparqlRow[] => []),
+  ]);
+  return withUnobserved(rows.map(fromRow), all.map(fromRow), key);
+}
+
 export function useSubstances(region?: RegionParam) {
-  const key = regionKey(region);
   return useQuery<Substance[]>({
-    queryKey: ['substances', key],
-    queryFn: async () => {
-      const rows = await executeSparql(
-        region?.stateCode ? 'federation' : 'sawgraph',
-        buildDiscoverSubstancesQuery(region),
-      );
-      if (rows.length === 0) return key ? [] : FALLBACK_SUBSTANCES;
-      return rows.map((r) => ({
-        // ponytail: first DTXSID only; every label maps to at most one today.
-        // Empty for substances with no DSSTox identifier.
-        uri: r.dtxsids?.split(' ')[0] ?? '',
-        label: resolveRetired(r.display_label) ?? '',
-        count: r.num ? Number(r.num) : undefined,
-      }));
-    },
+    queryKey: ['substances', regionKey(region)],
+    queryFn: () => regionalList(region, buildDiscoverSubstancesQuery, substanceFrom, substanceKey, FALLBACK_SUBSTANCES),
     staleTime: Infinity,
     retry: 1,
     placeholderData: FALLBACK_SUBSTANCES,
   });
 }
 
+function materialTypeFrom(r: SparqlRow): MaterialType {
+  return {
+    uri: r.matType,
+    label: r.label || r.matType.split(/[#/]/).pop() || r.matType,
+    count: r.num ? Number(r.num) : undefined,
+    group: MATERIAL_GROUP_BY_PRIO[r.bucketPrio] ?? 'Other',
+  };
+}
+
 export function useMaterialTypes(region?: RegionParam) {
-  const key = regionKey(region);
   return useQuery<MaterialType[]>({
-    queryKey: ['materialTypes', key],
-    queryFn: async () => {
-      const rows = await executeSparql(
-        region?.stateCode ? 'federation' : 'sawgraph',
-        buildDiscoverMaterialTypesQuery(region),
-      );
-      if (rows.length === 0) return key ? [] : FALLBACK_MATERIAL_TYPES;
-      return rows.map((r) => ({
-        uri: r.matType,
-        label: r.label || r.matType.split(/[#/]/).pop() || r.matType,
-        count: r.num ? Number(r.num) : undefined,
-        group: MATERIAL_GROUP_BY_PRIO[r.bucketPrio] ?? 'Other',
-      }));
-    },
+    queryKey: ['materialTypes', regionKey(region)],
+    queryFn: () =>
+      regionalList(region, buildDiscoverMaterialTypesQuery, materialTypeFrom, (m) => m.uri, FALLBACK_MATERIAL_TYPES),
     staleTime: Infinity,
     retry: 1,
     placeholderData: FALLBACK_MATERIAL_TYPES,

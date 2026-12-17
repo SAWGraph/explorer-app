@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { TreeItem } from './useNaicsTree';
-import { useNaicsTree, getAllDescendantCodes, rollupCounts, expandSelections, filterTree } from './useNaicsTree';
+import { useNaicsTree, getAllDescendantCodes, rollupCounts, expandSelections, filterTree, isUnavailableNode } from './useNaicsTree';
 import { TreeNode } from './TreeNode';
 
 interface HierarchicalSelectProps {
@@ -318,20 +318,23 @@ export function HierarchicalSelect({
             ) : (
               <>
                 {selectAll && (() => {
-                  const allChecked = visibleRoots.every((n) => userSelections.has(n.code));
+                  // Disabled roots (no matches in the region) are left out.
+                  const selectable = visibleRoots.filter((n) => !isUnavailableNode(n, rolledCounts, allSelectedSet));
+                  if (!selectable.length) return null;
+                  const allChecked = selectable.every((n) => userSelections.has(n.code));
                   return (
                     <div
                       className="hs-flat-option hs-select-all"
-                      onClick={() => handleSelectAllVisible(visibleRoots)}
+                      onClick={() => handleSelectAllVisible(selectable)}
                     >
                       <input
                         type="checkbox"
                         className="hs-tree-checkbox"
                         checked={allChecked}
-                        onChange={() => handleSelectAllVisible(visibleRoots)}
+                        onChange={() => handleSelectAllVisible(selectable)}
                         onClick={(e) => e.stopPropagation()}
                       />
-                      <span>{allChecked ? 'Deselect all' : 'Select all'} ({visibleRoots.length.toLocaleString()})</span>
+                      <span>{allChecked ? 'Deselect all' : 'Select all'} ({selectable.length.toLocaleString()})</span>
                     </div>
                   );
                 })()}

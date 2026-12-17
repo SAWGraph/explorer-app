@@ -4,6 +4,7 @@ import {
   useSubstances,
   useMaterialTypes,
 } from '../../hooks/useDiscoveryQueries';
+import { substanceKey } from '../../../engine/constants/substances';
 import { FlatSelect } from './FlatSelect/FlatSelect';
 import { withCount } from './FlatSelect/withCount';
 import { HierarchicalSelect } from './HierarchicalSelect/HierarchicalSelect';
@@ -22,20 +23,30 @@ interface SampleFiltersProps {
 
 export function SampleFilters({ value, onChange, region }: SampleFiltersProps) {
   const { data: substances = [] } = useSubstances(region);
-  const { data: materialTypes = [] } = useMaterialTypes(region);
+  const { data: materialTypes = [], isPlaceholderData: materialsLoading } = useMaterialTypes(region);
 
   // Substances with no DTXSID can't be matched by the sample filter, which
   // joins on coso:ofDSSToxSubstance, so they are listed but not selectable.
+  // Nor are those never observed in the region, unless already picked.
+  const pickedSubstances = value?.substances ?? [];
   const substanceOptions = substances.map((s) => ({
-    value: s.uri || s.label,
+    value: substanceKey(s),
     label: withCount(s.shortLabel || s.label, s.count),
-    disabled: !s.uri,
+    disabled: !s.uri || (s.unobserved === true && !pickedSubstances.includes(substanceKey(s))),
   }));
+  const selectedMaterials = value?.materialTypes;
   const { materialItems, materialCounts, childrenByGroup } = useMemo(() => {
+    // A ticked group stands for its sampled types, plus any type picked before
+    // the region changed. The others never sampled in the region are listed
+    // under it, disabled, but never picked.
+    const picked = new Set(selectedMaterials ?? []);
+    const groups = new Set<string>();
     const childrenByGroup = new Map<string, string[]>();
     const materialCounts: Record<string, number> = {};
     for (const m of materialTypes) {
       const group = GROUP_PREFIX + (m.group ?? 'Other');
+      groups.add(group);
+      if (m.unobserved && !picked.has(m.uri)) continue;
       const kids = childrenByGroup.get(group) ?? [];
       kids.push(m.uri);
       childrenByGroup.set(group, kids);
@@ -43,7 +54,7 @@ export function SampleFilters({ value, onChange, region }: SampleFiltersProps) {
     }
     // Groups first, so buildTree sees each parent before its children.
     const materialItems = [
-      ...[...childrenByGroup.keys()].map((group) => ({
+      ...[...groups].map((group) => ({
         code: group,
         label: group.slice(GROUP_PREFIX.length),
       })),
@@ -54,10 +65,9 @@ export function SampleFilters({ value, onChange, region }: SampleFiltersProps) {
       })),
     ];
     return { materialItems, materialCounts, childrenByGroup };
-  }, [materialTypes]);
+  }, [materialTypes, selectedMaterials]);
 
   // A fully selected group shows as one chip rather than N. Derived, never stored.
-  const selectedMaterials = value?.materialTypes;
   const selectedMaterialCodes = useMemo(() => {
     const codes = [...(selectedMaterials ?? [])];
     const selected = new Set(codes);
@@ -73,7 +83,7 @@ export function SampleFilters({ value, onChange, region }: SampleFiltersProps) {
         <label>Substance:</label>
         <FlatSelect
           options={substanceOptions}
-          selectedValues={value?.substances ?? []}
+          selectedValues={pickedSubstances}
           onChange={(vals) => {
             const labels: Record<string, string> = {};
             for (const uri of vals) {
@@ -103,7 +113,8 @@ export function SampleFilters({ value, onChange, region }: SampleFiltersProps) {
             onChange({ ...value, materialTypes: uris, materialTypeLabels: labels });
           }}
           placeholder='Any material type...'
-          counts={materialCounts}
+          // The fallback list has no counts: none rather than all zero.
+          counts={materialsLoading ? undefined : materialCounts}
           labelOnly
         />
       </div>

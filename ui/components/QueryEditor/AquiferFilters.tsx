@@ -1,6 +1,7 @@
 import type { AquiferFilters as AquiferFiltersType, RegionFilter } from '../../../engine/types/query';
 import { FlatSelect } from './FlatSelect/FlatSelect';
 import { withCount } from './FlatSelect/withCount';
+import { isUnavailable } from './optionAvailability';
 import { useOptionCounts } from '../../hooks/useDiscoveryQueries';
 
 interface AquiferFiltersProps {
@@ -20,7 +21,11 @@ const AQUIFER_TYPE_OPTIONS = [
 export function AquiferFilters({ value, onChange, region }: AquiferFiltersProps) {
   const selected = value?.aquiferTypes ?? [];
   const { data: counts } = useOptionCounts('aquifers', region);
-  const options = AQUIFER_TYPE_OPTIONS.map((o) => ({ ...o, label: withCount(o.label, counts?.[o.value]) }));
+  const options = AQUIFER_TYPE_OPTIONS.map((o) => ({
+    ...o,
+    label: withCount(o.label, counts?.[o.value]),
+    disabled: isUnavailable(Boolean(counts), counts?.[o.value], selected.includes(o.value)),
+  }));
 
   return (
     <div className="aquifer-filters">

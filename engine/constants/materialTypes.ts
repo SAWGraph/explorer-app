@@ -3,6 +3,8 @@ export interface MaterialType {
   label: string;
   count?: number;
   group?: string;
+  // Never sampled in the block's region: listed last in its group, disabled.
+  unobserved?: boolean;
 }
 
 // coso:MaterialSample bucket priority (from MIN(?bucketPrio)) -> display group.
