@@ -40,3 +40,15 @@ _Avoid_: uncached run, clean run
 **Warm run**:
 A timed run that read part of its expensive work from the server's cache, so its time does not count.
 _Avoid_: cached run
+
+**Block**:
+One of the two sets of entities a question names. Block A comes first in the question sentence ("wells" in "wells downstream of landfills"), block C second.
+_Avoid_: side (for this meaning), half
+
+**Target**:
+The block that is not the anchor: block A for every relationship except upstream, where it is block C. A role, not a position, so users never see the word; the app names each block by its entity type.
+_Avoid_: answer, result side
+
+**Anchor**:
+The block a relationship is measured from: block C, or block A for upstream. Every trace runs downstream from the anchor. Like target, it stays out of user-facing copy.
+_Avoid_: source, seed
