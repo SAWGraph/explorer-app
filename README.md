@@ -6,7 +6,7 @@ A web-based interface for querying the [SAWGraph](https://sawgraph.github.io/) k
 
 ## What it does
 
-The app lets you ask spatial analysis questions in plain English:
+The app lets you construct complex spatial analysis questions, e.g. such as:
 
 > _"What water samples are downstream of [22 - Utilities] facilities in Ohio?"_
 
