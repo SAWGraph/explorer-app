@@ -2,7 +2,7 @@ import type { SampleFilters } from '../types/query';
 import { buildSampleFilterClauses, needsUnitJoin, resultValueClauses } from '../templates/samples';
 import { buildSamplesByIri } from '../templates/hydrate';
 import { FALLBACK_MATERIAL_TYPES } from '../constants/materialTypes';
-import type { EntityModule } from './types';
+import { csvField, type EntityModule } from './types';
 import { LIST_THRESHOLD, extractLabel, summarize } from './wording';
 
 const LABEL = 'sample results';
@@ -46,14 +46,33 @@ function sampleJoinsNeeded(filters: SampleFilters | undefined) {
 export const samples: EntityModule = {
   type: 'samples',
   label: LABEL,
+  singular: 'sample',
+  isPoint: true,
   isFlowline: false,
   // By IRI on federation, in request-size chunks (planner.ts iriScopes).
   // Re-deriving the trace here is what used to time out.
+  csv: {
+    iri: 'sp',
+    name: 'samplePointName',
+    wkt: 'spWKT',
+    columns: {
+      result_count: csvField('resultCount'),
+      sample_count: csvField('sampleCount'),
+      max_result: csvField('max'),
+      substances: (rows) => (rows[0]?.substances ?? '').split('; ').filter(Boolean).join(';'),
+      materials: (rows) => (rows[0]?.materials ?? '').split('; ').filter(Boolean).join(';'),
+    },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'federation',
     buildQuery: (iris, block) => buildSamplesByIri(iris, block.sampleFilters),
   },
+  // Sample points link to their town in some states only. These are the
+  // selectable states with 90% or more linked (2026-11-07): Illinois 92.5%,
+  // Indiana 93.0%, Kansas 100%, Maine 100%, Massachusetts 94.8%, Vermont 90.0%.
+  // Arizona is 13.9% and Ohio 0%. Refresh when the coverage script is rerun.
+  townLinks: new Set(['17', '18', '20', '23', '25', '50']),
   iriVar: (suffix) => `?sp${suffix}`,
   // One row per sample point and cell: the observation joins a filter reads
   // repeat a point once per matching measurement (Maine, >= 4 ng/L: 78,369

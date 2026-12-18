@@ -1440,3 +1440,43 @@ facility with no code. `ui/tests/facilityPopup.test.tsx` and
 `ui/tests/stackedPopup.test.tsx`: "Unspecified or Unknown" in the popup, the
 list and the tooltip. `engine/tests/blockWording.test.ts`: "Select all"
 wording. `critical.ts`: facilities in Cook near Cook wells, no filter.
+
+---
+
+## 2026-12-17: Options with no data were hidden, greyed or plain, and a pick could vanish from its menu (FIXED)
+
+**Problem.** The paper says options for which no data are available stay
+visible but disabled. The editor did four different things instead. Substances
+and material types not observed in the region were left out of the list
+(Androscoggin County, Maine: 93 of 169 substances, 156 of 171 material types).
+Zero-count entries in the industry and surface water trees were greyed out but
+still tickable (about 1,681 of 2,132 industry entries in Androscoggin). Aquifer
+and well options with no matches looked like any other. Only states outside
+coverage, unavailable feature types and substances without a DSSTox ID were
+actually disabled.
+
+A side effect of the hiding: a substance or material picked in one region and
+missing from the next region's list dropped out of the menu while still
+filtering the query, so the control read "Any material type..." and returned
+nothing.
+
+**Root cause.** Each menu handled "no data" on its own. The substance and
+material queries only return what was observed in the region, the tree marked
+zero counts with a style and never with `disabled`, and the flat lists ignored
+zero counts.
+
+**Fix.** One rule (`isUnavailable`, `ui/components/QueryEditor/optionAvailability.ts`):
+zero matches in the block's region means listed but disabled; an unknown count
+(loading, or the count query failed) means enabled; a pick already made stays
+clickable. The trees apply it per node (`isUnavailableNode`), Select all skips
+disabled entries, and the facility and surface water menus pass counts only
+once the NAICS counts, or both water counts, have loaded, so a partial map
+never reads as zero. Substances and material types append the rest of the
+nationwide list (the same query without a region, 0.2s) after the region's own,
+marked unobserved and disabled; a whole material group picks only its sampled
+types plus any earlier pick. No query shape changed.
+
+**Tests.** `ui/tests/zeroCountOptions.test.tsx`: each menu disables its
+zero-count options; unknown and partial counts disable nothing; picked options
+stay clickable; Select all and group picks leave disabled entries out; the
+unobserved substances come last and vanish if the nationwide list fails.

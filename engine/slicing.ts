@@ -172,15 +172,15 @@ export async function refineRegionScope(
   }));
 }
 
-// Display names for county codes. The editor populates `countyLabels` when the
+// Display names for county and town codes. The editor populates `countyLabels` when the
 // user picks counties, and cacheKey strips it as display-only, so it is free to
 // use for labelling. Falls back to the names `expandToCounties` collects, then
 // to the code itself — a question built from a URL or the warm-cache script has
 // no labels.
 function countyNames(sparql: SparqlRunner, block: EntityBlock): Map<string, string> {
   const named = new Map(discoveredCountyNamesFor(sparql));
-  const labels = block.region?.countyLabels;
-  if (labels) for (const [code, label] of Object.entries(labels)) named.set(code, label);
+  const labels = { ...block.region?.countyLabels, ...block.region?.townLabels };
+  for (const [code, label] of Object.entries(labels)) named.set(code, label);
   return named;
 }
 

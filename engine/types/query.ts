@@ -28,7 +28,10 @@ export interface RegionFilter {
   stateCode?: string;
   countyCodes?: string[];
   countyLabels?: Record<string, string>; // code → name for display
-  countySubdivisionURIs?: string[];
+  // Towns (county subdivisions, GLOSSARY.md) by Data Commons geoId, e.g.
+  // '2300902865' for Bar Harbor. When set they replace countyCodes as the region.
+  townCodes?: string[];
+  townLabels?: Record<string, string>; // code → name for display
 }
 
 export interface SampleFilters {
@@ -45,6 +48,11 @@ export interface SampleFilters {
 export interface FacilityFilters {
   industryCodes?: string[];
   industryLabels?: Record<string, string>; // code → label for display
+  // Suspected PFAS-use lists by IRI (engine/constants/pfasUseLists.ts). A
+  // facility matches when its industry is on any of them or among
+  // industryCodes: the two widen each other.
+  pfasLists?: string[];
+  pfasListLabels?: Record<string, string>; // IRI → graph label, for a list the app has no name for
 }
 
 export interface WaterBodyFilters {
@@ -70,7 +78,8 @@ export interface AquiferFilters {
 }
 
 export interface SpatialRelationship {
-  type: 'near' | 'downstream' | 'upstream' | 'within';
+  // groundwaterConnected: both sides sit on the same aquifer (GLOSSARY.md).
+  type: 'near' | 'downstream' | 'upstream' | 'within' | 'groundwaterConnected';
   hops?: number;
   // Cumulative flowpath length cutoff (km) for downstream/upstream traces.
   // Undefined = unbounded transitive closure, the original behavior.

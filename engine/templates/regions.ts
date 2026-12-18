@@ -1,4 +1,6 @@
 import { PREFIXES } from '../constants/prefixes';
+import { regionIri } from './fusedQueries';
+import { PFAS_USE_COLLECTION } from '../constants/pfasUseLists';
 
 export function buildDiscoverCountiesQuery(stateCode: string): string {
   return `
@@ -8,6 +10,22 @@ export function buildDiscoverCountiesQuery(stateCode: string): string {
               rdfs:label ?countyName .
       FILTER(STRSTARTS(STR(?county), STR(kwgr:)))
     } ORDER BY ?countyName
+  `;
+}
+
+// The towns (county subdivisions) of the picked counties, for the Town
+// dropdown. Only Data Commons IRIs exist for them (docs/SCHEMA.md). 0.10s for
+// Hancock's 41, 0.12s for the 127 of Cook, Cumberland and Penobscot (live,
+// 2026-12-16).
+export function buildDiscoverTownsQuery(countyCodes: string[]): string {
+  return `
+    ${PREFIXES}
+    SELECT ?town ?townName ?county WHERE {
+      VALUES ?county { ${countyCodes.map(regionIri).join(' ')} }
+      ?town kwg-ont:administrativePartOf ?county ;
+            rdf:type kwg-ont:AdministrativeRegion_3 ;
+            rdfs:label ?townName .
+    } ORDER BY ?townName
   `;
 }
 
@@ -25,23 +43,40 @@ export function buildDiscoverIndustriesQuery(): string {
   `;
 }
 
-function buildSamplePointRegionPattern(region?: { stateCode?: string; countyCodes?: string[] }): string {
-  if (!region?.stateCode) return '';
-  const codes = region.countyCodes?.length ? region.countyCodes : [region.stateCode];
-  const subdivisions = codes.filter((c) => c.length > 5);
-  const fips = codes.filter((c) => c.length <= 5);
+// The suspected PFAS-use lists and the NAICS codes each names (210 rows from
+// fiokg, 2026-12-16). Feeds the Industry dropdown's list entries and the
+// facility popup and marker; questions read the membership in their own query.
+export function buildDiscoverPfasUseListsQuery(): string {
+  return `
+    ${PREFIXES}
+    SELECT ?list ?listLabel ?code WHERE {
+      ?list rdfs:subClassOf <${PFAS_USE_COLLECTION}> ;
+            fio:hasMember ?code .
+      OPTIONAL { ?list rdfs:label ?listLabel }
+    }
+  `;
+}
 
-  if (subdivisions.length && !fips.length) {
-    const values = subdivisions.map((c) => `<https://datacommons.org/browser/geoId/${c}>`).join(' ');
+export interface DiscoveryRegion {
+  stateCode?: string;
+  countyCodes?: string[];
+  townCodes?: string[];
+}
+
+// A sample point in the region. Picked towns check the point's own town link,
+// the rule results use (engine/templates/fusedQueries.ts): same rows as the
+// sfWithin|sfTouches form this branch used to have, 2.4 to 2.5s for Portland
+// and Bar Harbor (live, 2026-12-16).
+function buildSamplePointRegionPattern(region?: DiscoveryRegion): string {
+  if (!region?.stateCode) return '';
+  if (region.townCodes?.length) {
     return `
-      VALUES ?_region { ${values} }
-      ?sp kwg-ont:sfWithin|kwg-ont:sfTouches ?_region .
+      VALUES ?_region { ${region.townCodes.map(regionIri).join(' ')} }
+      ?sp spatial:connectedTo ?_region .
     `;
   }
-
-  const values = fips
-    .map((c) => `kwgr:administrativeRegion.USA.${c}`)
-    .join(' ');
+  const codes = region.countyCodes?.length ? region.countyCodes : [region.stateCode];
+  const values = codes.map(regionIri).join(' ');
   return `
       ?sp spatial:connectedTo ?_region .
       ?_region rdf:type kwg-ont:AdministrativeRegion_3 ;
@@ -52,7 +87,7 @@ function buildSamplePointRegionPattern(region?: { stateCode?: string; countyCode
 
 // Starts from each dataset's own substance term, so substances with no DSSTox
 // identifier are listed too; those come back with an empty ?dtxsids.
-export function buildDiscoverSubstancesQuery(region?: { stateCode?: string; countyCodes?: string[] }): string {
+export function buildDiscoverSubstancesQuery(region?: DiscoveryRegion): string {
   const regionPattern = buildSamplePointRegionPattern(region);
   const spType = regionPattern ? '?sp rdf:type coso:SamplePoint .' : '';
   return `
@@ -95,7 +130,7 @@ const MATERIAL_BUCKET_VALUES = `
       }
     }`;
 
-export function buildDiscoverMaterialTypesQuery(region?: { stateCode?: string; countyCodes?: string[] }): string {
+export function buildDiscoverMaterialTypesQuery(region?: DiscoveryRegion): string {
   const regionPattern = buildSamplePointRegionPattern(region);
   if (!regionPattern) {
     return `

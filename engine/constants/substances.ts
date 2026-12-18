@@ -3,6 +3,14 @@ export interface Substance {
   label: string;
   shortLabel?: string;
   count?: number;
+  // Never observed in the block's region: listed last, disabled.
+  unobserved?: boolean;
+}
+
+// The key the substance dropdown gives each option: substances with no DSSTox
+// identifier have no uri, so they go by label.
+export function substanceKey(s: Substance): string {
+  return s.uri || s.label;
 }
 
 // One naming rule for substances, used by both the filter dropdown and the

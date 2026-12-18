@@ -9,29 +9,59 @@ export interface PrebuiltQuery {
 }
 
 // Order matters: Dashboard.tsx renders the first four on the landing page and
-// the rest behind "Explore More". Those four are deliberately four different
-// question shapes — all three relationships, and wells, samples and streams as
-// the thing being asked about — rather than four variations on "samples near
-// facilities", which is what a reader took to be the whole tool.
+// the rest behind "Explore More", and the map tour opens the first one. The
+// first two are Question 1 and Question 2 of the ESWC 2027 paper, word for
+// word, so a reader of the paper finds them on the landing page. The four are
+// deliberately four different question shapes (upstream, groundwater-connected,
+// near and downstream, asking about facilities, wells and samples) rather than
+// four variations on "samples near facilities", which is what a reader took to
+// be the whole tool.
 export const PREBUILT_QUERIES: PrebuiltQuery[] = [
   {
-    id: 'facilities-upstream-pfhpa-gw-cumberland',
-    title: 'Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County',
+    // Paper, Question 1. "Detected" in the paper, so non-detects are left out
+    // (measured: the same 908 facilities and 3 samples either way).
+    id: 'facilities-upstream-pfos-gw-androscoggin',
+    title: 'Facilities Upstream from PFOS Groundwater Contamination in Androscoggin County',
     description:
-      'Given groundwater that tested positive for PFHpA (10-1000 ng/L) in Cumberland County, Maine, trace the river network back the other way: which facilities in the county sit upstream of that contamination, and are therefore candidate sources.',
-    tags: ['Facilities', 'Samples', 'Upstream', 'PFHpA', 'Groundwater', 'Cumberland'],
+      'Given groundwater where PFOS was detected at 10 to 1000 ng/L in Androscoggin County, Maine, trace the river network back the other way: which facilities in the county sit upstream of those samples, and are therefore candidate sources.',
+    tags: ['Facilities', 'Samples', 'Upstream', 'PFOS', 'Groundwater', 'Androscoggin'],
     question: {
       blockA: {
         type: 'facilities',
-        region: { stateCode: '23', countyCodes: ['23005'], countyLabels: { '23005': 'Cumberland County, Maine' } },
+        region: { stateCode: '23', countyCodes: ['23001'], countyLabels: { '23001': 'Androscoggin County, Maine' } },
       },
       relationship: { type: 'upstream' },
       blockC: {
         type: 'samples',
-        // Both blocks carry the county. The question this replaced scoped the
-        // samples and left the facilities open; mirroring it moved the scope to
-        // the facilities and left *samples* open, which asks the trace to reach
-        // every PFHpA groundwater sample in the graph.
+        region: { stateCode: '23', countyCodes: ['23001'], countyLabels: { '23001': 'Androscoggin County, Maine' } },
+        sampleFilters: {
+          substances: ['http://w3id.org/DSSTox/v1/DTXSID3031864'],
+          substanceLabels: { 'http://w3id.org/DSSTox/v1/DTXSID3031864': 'PFOS' },
+          materialTypes: ['http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW'],
+          materialTypeLabels: { 'http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW': 'Groundwater (GW)' },
+          minConcentration: 10,
+          maxConcentration: 1000,
+          includeNondetects: false,
+        },
+      },
+    },
+  },
+  {
+    // Paper, Question 2. The wells carry the county because the paper asks for
+    // wells in Cumberland County (measured: 725 wells, 48 samples either way).
+    id: 'wells-groundwater-connected-pfhpa-cumberland',
+    title: 'Wells Groundwater-Connected to PFHpA Groundwater Contamination in Cumberland County',
+    description:
+      'Find the wells in Cumberland County, Maine, that sit on the same aquifer as groundwater samples with PFHpA at 10 to 1000 ng/L, so they may draw on the same groundwater.',
+    tags: ['Wells', 'Samples', 'Groundwater-connected', 'PFHpA', 'Groundwater', 'Cumberland'],
+    question: {
+      blockA: {
+        type: 'wells',
+        region: { stateCode: '23', countyCodes: ['23005'], countyLabels: { '23005': 'Cumberland County, Maine' } },
+      },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: {
+        type: 'samples',
         region: { stateCode: '23', countyCodes: ['23005'], countyLabels: { '23005': 'Cumberland County, Maine' } },
         sampleFilters: {
           substances: ['http://w3id.org/DSSTox/v1/DTXSID1037303'],
@@ -40,6 +70,7 @@ export const PREBUILT_QUERIES: PrebuiltQuery[] = [
           materialTypeLabels: { 'http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW': 'Groundwater (GW)' },
           minConcentration: 10,
           maxConcentration: 1000,
+          includeNondetects: false,
         },
       },
     },
@@ -110,6 +141,64 @@ export const PREBUILT_QUERIES: PrebuiltQuery[] = [
       relationship: { type: 'upstream', maxDistanceKm: 50 },
       blockC: {
         type: 'streams',
+      },
+    },
+  },
+  {
+    id: 'facilities-upstream-pfhpa-gw-cumberland',
+    title: 'Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County',
+    description:
+      'Given groundwater that tested positive for PFHpA (10-1000 ng/L) in Cumberland County, Maine, trace the river network back the other way: which facilities in the county sit upstream of that contamination, and are therefore candidate sources.',
+    tags: ['Facilities', 'Samples', 'Upstream', 'PFHpA', 'Groundwater', 'Cumberland'],
+    question: {
+      blockA: {
+        type: 'facilities',
+        region: { stateCode: '23', countyCodes: ['23005'], countyLabels: { '23005': 'Cumberland County, Maine' } },
+      },
+      relationship: { type: 'upstream' },
+      blockC: {
+        type: 'samples',
+        // Both blocks carry the county. The question this replaced scoped the
+        // samples and left the facilities open; mirroring it moved the scope to
+        // the facilities and left *samples* open, which asks the trace to reach
+        // every PFHpA groundwater sample in the graph.
+        region: { stateCode: '23', countyCodes: ['23005'], countyLabels: { '23005': 'Cumberland County, Maine' } },
+        sampleFilters: {
+          substances: ['http://w3id.org/DSSTox/v1/DTXSID1037303'],
+          substanceLabels: { 'http://w3id.org/DSSTox/v1/DTXSID1037303': 'PFHpA' },
+          materialTypes: ['http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW'],
+          materialTypeLabels: { 'http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW': 'Groundwater (GW)' },
+          minConcentration: 10,
+          maxConcentration: 1000,
+        },
+      },
+    },
+  },
+  {
+    // The notebook question of #121 (UC1_CQ3b,5), with Groundwater material in
+    // place of the notebook's PWSW point type (plan decision 6). The wells have
+    // no region: Maine aquifers lie only in Maine, so the link cannot reach
+    // other wells, and a state region would add a region join for nothing.
+    id: 'wells-groundwater-connected-pfoa-kennebec',
+    title: 'Wells Groundwater-Connected to PFOA Groundwater Contamination in Kennebec County',
+    description:
+      'Find the wells that sit on the same aquifer as groundwater samples with PFOA over 100 ng/L in Kennebec County, Maine.',
+    tags: ['Wells', 'Samples', 'Groundwater-connected', 'PFOA', 'Groundwater', 'Kennebec'],
+    question: {
+      blockA: { type: 'wells' },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: {
+        type: 'samples',
+        region: { stateCode: '23', countyCodes: ['23011'], countyLabels: { '23011': 'Kennebec County, Maine' } },
+        sampleFilters: {
+          substances: ['http://w3id.org/DSSTox/v1/DTXSID8031865'],
+          substanceLabels: { 'http://w3id.org/DSSTox/v1/DTXSID8031865': 'PFOA' },
+          materialTypes: ['http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW'],
+          materialTypeLabels: { 'http://w3id.org/sawgraph/v1/me-egad#sampleMaterialType.GW': 'Groundwater (GW)' },
+          minConcentration: 100,
+          // Non-detects pass any concentration filter unless left out.
+          includeNondetects: false,
+        },
       },
     },
   },

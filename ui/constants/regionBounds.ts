@@ -9,6 +9,7 @@ export type Bbox = [number, number, number, number];
 // fallback is the lower 48, which is honest about knowing nothing.
 const COUNTY_BOUNDS: Record<string, Bbox> = {
   '17031': [-88.27, 41.47, -87.52, 42.15], // Cook County, Illinois
+  '23001': [-70.49, 43.91, -69.99, 44.49], // Androscoggin County, Maine
   '23005': [-70.65, 43.55, -69.85, 44.1], // Cumberland County, Maine
   '23013': [-69.35, 43.75, -68.65, 44.35], // Knox County, Maine
   '23019': [-69.35, 44.68, -68.0, 46.05], // Penobscot County, Maine

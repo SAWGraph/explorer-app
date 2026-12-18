@@ -1,5 +1,5 @@
 import { buildWellCategoryFilter, buildWellOptionPattern } from '../templates/wells';
-import { ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
+import { csvField, csvTail, ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
 import { extractLabel, namedOrCounted } from './wording';
 
 const LABEL = 'wells';
@@ -9,10 +9,30 @@ const iriVar = (suffix: string): string => `?well${suffix}`;
 export const wells: EntityModule = {
   type: 'wells',
   label: LABEL,
+  singular: 'well',
+  isPoint: true,
   isFlowline: false,
   // Wells re-derive their set server-side (buildFusedWellQuery): a statewide
   // set runs to 80k+ IRIs, and inlining them made the request too big (413).
   details: { kind: 'rederive', endpoint: 'federation' },
+  // Maine and Illinois fields stay apart: their depths are not known to share a unit.
+  csv: {
+    iri: 'well',
+    name: 'wellName',
+    wkt: 'wellWKT',
+    columns: {
+      me_use: (rows) => csvTail(rows[0]?.meUse),
+      me_well_type: (rows) => csvTail(rows[0]?.meWellType),
+      me_depth: csvField('meDepth'),
+      me_overburden: csvField('meOverburden'),
+      il_owner: csvField('ilOwner'),
+      il_depth: csvField('ilDepth'),
+      il_purpose: (rows) => csvTail(rows[0]?.ilPurpose),
+      il_yield: csvField('ilYield'),
+    },
+  },
+  // 96.7% of wells link to their town (2026-11-07).
+  townLinks: 'all',
   iriVar,
   bindInCell(block, s2Var, suffix) {
     const typeFilter = buildWellCategoryFilter(block.wellFilters?.wellCategories, `?well${suffix}`);

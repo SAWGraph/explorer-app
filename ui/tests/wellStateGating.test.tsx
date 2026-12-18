@@ -11,7 +11,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('../hooks/useDiscoveryQueries', () => {
   const none = () => ({ data: [], isLoading: false, isError: false, error: null });
-  return { useCounties: none, useWellClassifications: none, useOptionCounts: () => ({ data: undefined }) };
+  return {
+    useCounties: none,
+    useTowns: none,
+    useWellClassifications: none,
+    useOptionCounts: () => ({ data: undefined }),
+    usePfasUseLists: () => ({ data: undefined }),
+    usePfasListCounts: () => ({ data: undefined }),
+  };
 });
 
 import { EntityBlock } from '../components/QueryEditor/EntityBlock';

@@ -45,12 +45,29 @@ const SAME: [string, AnalysisQuestion, AnalysisQuestion][] = [
   // An unbounded trace keeps the key it had before maxDistanceKm existed, so
   // entries cached earlier stay reachable.
   ['unbounded trace key is unchanged', q({ rel: { type: 'downstream' } }), q({ rel: { type: 'downstream', hops: 3 } })],
+  [
+    'town order and labels',
+    q({ a: { region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300902865', '2300947315'], townLabels: { '2300902865': 'Bar Harbor town' } } } }),
+    q({ a: { region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300947315', '2300902865'] } } }),
+  ],
+  // Towns a block cannot take are dropped before it runs (engine/towns.ts), so
+  // they must not split the key from the county question that does run.
+  [
+    'towns on a type with no town links',
+    { ...q(), blockC: { type: 'waterBodies', region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300902865'] } } } as AnalysisQuestion,
+    { ...q(), blockC: { type: 'waterBodies', region: { stateCode: '23', countyCodes: ['23009'] } } } as AnalysisQuestion,
+  ],
+  ['stale hops on groundwater-connected', q({ rel: { type: 'groundwaterConnected', hops: 2 } }), q({ rel: { type: 'groundwaterConnected' } })],
 ];
 
 // Different questions: must not collide.
 const DIFFERENT: [string, AnalysisQuestion, AnalysisQuestion][] = [
   ['hops on near', q({ rel: { type: 'near', hops: 1 } }), q({ rel: { type: 'near', hops: 3 } })],
   ['near vs downstream', q({ rel: { type: 'near', hops: 1 } }), q({ rel: { type: 'downstream' } })],
+  // Both keep anchor = block C and need no direction, so only the type tells
+  // a groundwater-connected question from a near one.
+  ['near vs groundwater-connected', q({ rel: { type: 'near', hops: 1 } }), q({ rel: { type: 'groundwaterConnected' } })],
+  ['downstream vs groundwater-connected', q({ rel: { type: 'downstream' } }), q({ rel: { type: 'groundwaterConnected' } })],
   ['state', q(), q({ a: { region: { stateCode: '17' } } })],
   [
     'industry filter',
@@ -62,6 +79,11 @@ const DIFFERENT: [string, AnalysisQuestion, AnalysisQuestion][] = [
     'county added',
     q({ a: { region: { stateCode: '23', countyCodes: ['23005'] } } }),
     q({ a: { region: { stateCode: '23', countyCodes: ['23005', '23019'] } } }),
+  ],
+  [
+    'town picked',
+    q({ a: { region: { stateCode: '23', countyCodes: ['23009'] } } }),
+    q({ a: { region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300902865'] } } }),
   ],
   // A distance bound changes the answer, so it must change the key. This is the
   // case that was wrong once: canonicalQuestion rebuilt the relationship as

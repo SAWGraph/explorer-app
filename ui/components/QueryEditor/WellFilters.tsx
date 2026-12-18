@@ -1,6 +1,7 @@
 import type { RegionFilter, WellFilters as WellFiltersType } from '../../../engine/types/query';
 import { FlatSelect } from './FlatSelect/FlatSelect';
 import { withCount } from './FlatSelect/withCount';
+import { isUnavailable } from './optionAvailability';
 import { useOptionCounts, useWellClassifications } from '../../hooks/useDiscoveryQueries';
 import { wellTokenCount } from '../../../engine/optionCounts';
 import { WELL_GROUP_SHORT_LABEL, wellStateOf } from '../../../engine/constants/wellClassifications';
@@ -21,11 +22,16 @@ export function WellFilters({ value, onChange, region }: WellFiltersProps) {
   const state = wellStateOf(region?.stateCode);
   const visible = state ? classifications.filter((c) => c.state === state) : classifications;
 
-  const options = visible.map((c) => ({
-    value: c.key,
-    label: withCount(c.label, counts && wellTokenCount(counts, c.key)),
-    group: state ? WELL_GROUP_SHORT_LABEL[c.field] : c.group,
-  }));
+  const picked = value?.wellCategories ?? [];
+  const options = visible.map((c) => {
+    const count = counts && wellTokenCount(counts, c.key);
+    return {
+      value: c.key,
+      label: withCount(c.label, count),
+      group: state ? WELL_GROUP_SHORT_LABEL[c.field] : c.group,
+      disabled: isUnavailable(Boolean(counts), count, picked.includes(c.key)),
+    };
+  });
 
   return (
     <div className="well-filters">
@@ -33,7 +39,7 @@ export function WellFilters({ value, onChange, region }: WellFiltersProps) {
         <label>Well classification:</label>
         <FlatSelect
           options={options}
-          selectedValues={value?.wellCategories ?? []}
+          selectedValues={picked}
           onChange={(vals) => {
             const labels: Record<string, string> = {};
             for (const key of vals) {

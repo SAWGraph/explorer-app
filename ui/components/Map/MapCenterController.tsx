@@ -54,9 +54,10 @@ function calculateBounds(layers: MapLayerData): L.LatLngBounds | null {
     }
   }
 
-  // Region boundaries ONLY if no data features
+  // Picked towns, else county outlines, ONLY if no data features
   if (allCoordinates.length === 0) {
-    for (const feature of layers.regionBoundaries) {
+    const outlines = layers.townBoundaries.length ? layers.townBoundaries : layers.regionBoundaries;
+    for (const feature of outlines) {
       if (feature.geometry.type === 'Polygon') {
         allCoordinates.push(...(feature.geometry.coordinates[0] as [number, number][]));
       }

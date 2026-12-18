@@ -117,6 +117,11 @@ const MARKERS = [
   { layer: 'NAICS 3328',          role: 'stroke', hex: '#a04a2e' },
   { layer: 'NAICS 3221',          role: 'fill',   hex: '#fcbba1' },
   { layer: 'NAICS 3221',          role: 'stroke', hex: '#7a5040' },
+  // Suspected PFAS-use badge on a facility square: the dark dot carries the
+  // 3:1 (3.1 on the darkest facility red, 11+ on every tile); the white ring
+  // is only a halo that parts it from the square, so its tile rows fail by design
+  { layer: 'PFAS-use badge',      role: 'fill',   hex: '#111827' },
+  { layer: 'PFAS-use badge',      role: 'ring',   hex: '#ffffff' },
   // Water Bodies — stroke darkened to #045a8d
   { layer: 'Water Bodies',        role: 'fill',   hex: '#a6bddb' },
   { layer: 'Water Bodies',        role: 'stroke', hex: '#045a8d' },

@@ -1,6 +1,6 @@
 import type { AquiferFilters } from '../types/query';
 import { AQUIFER_TYPE_VALUES, buildAquifersByIri } from '../templates/aquifers';
-import { ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
+import { csvTail, ownFilterSet, subdivisionRegionCheck, type EntityModule } from './types';
 
 const LABEL = 'ground water aquifers';
 
@@ -32,12 +32,21 @@ function aquiferTypeFilter(filters: AquiferFilters | undefined, suffix: string):
 export const aquifers: EntityModule = {
   type: 'aquifers',
   label: LABEL,
+  singular: 'aquifer',
+  isPoint: false,
   isFlowline: false,
+  // The map draws aquifers from a bundled file, not the result: no geometry.
+  csv: {
+    iri: 'aquifer',
+    columns: { aquifer_type: (rows) => csvTail(rows[0]?.aquiferType) },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'hydrologykg',
     buildQuery: (iris) => buildAquifersByIri(iris),
   },
+  // Every aquifer links to each town it lies in (8,441 of 8,441, 2026-11-07).
+  townLinks: 'all',
   iriVar,
   bindInCell(block, s2Var, suffix) {
     const typeFilter = aquiferTypeFilter(block.aquiferFilters, suffix);

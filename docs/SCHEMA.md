@@ -391,6 +391,18 @@ In all 13 selectable states AR1 is the state, AR2 the county and AR3 the county 
 - **Use:** `?s2cell spatial:connectedTo kwgr:administrativeRegion.USA.{FIPS}`
 - **Endpoint:** `spatialkg`
 
+### S2 → Aquifer (groundwater-connected)
+- **Use:** `?s2cell spatial:connectedTo ?aquifer . ?aquifer rdf:type gwml2:GW_Aquifer`
+- **Endpoint:** `federation`
+- No sample point, well or facility links to an aquifer directly. Two entities
+  are groundwater-connected when their own cells connect to the same
+  `GW_Aquifer` (`GLOSSARY.md`). Sharing a `gwml2:gwAquiferSystemPart` is not
+  enough.
+- Every aquifer has a polygon at `geo:hasGeometry/geo:asWKT` (all 8,441;
+  average 7.3 KB in Maine, 6.0 KB in Illinois, largest 1.0 MB).
+- 13 aquifers cover more than 1,000 cells, all in Illinois (largest
+  `ISGS-Aquifer.BR0001`, 69,292 cells). No Maine aquifer covers more than 103.
+
 ### Observation → Sample → Feature
 - **Use:** `?obs coso:analyzedSample ?sample . ?sample coso:fromSamplePoint ?point`
 - **Endpoint:** `sawgraph`
@@ -555,7 +567,7 @@ Water bodies have no link to any administrative region, only to S2 cells (checke
 
 ### Subdivision link coverage
 
-A **subdivision link** (GLOSSARY.md) ties an entity to the county subdivision it sits in, which rolls up to its county and state. A region filter is exact only for a type that has them: wells use them since #96, every other type trusts the S2 cell, which lets in entities from across the county line. Measured for issue #123 with `npm run subdivision-coverage` (`engine/scripts/subdivision-coverage.mts`); paste its output over the tables below to refresh them.
+A **subdivision link** (GLOSSARY.md) ties an entity to the county subdivision it sits in, which rolls up to its county and state. A region filter is exact only for a type that has them: wells (#96), aquifers (#144) and facilities (#145) check them; samples, water bodies and streams trust the S2 cell, which lets in entities from across the county line. A town pick (the app's word for a subdivision) checks the link directly, so it is offered only for linked types: wells, facilities, aquifers, and samples in the six states at 90% or more (`engine/towns.ts`). Measured for issue #123 with `npm run subdivision-coverage` (`engine/scripts/subdivision-coverage.mts`); paste its output over the tables below to refresh them.
 
 Measured 2026-11-07 on federation (24.3 min). Two queries stalled (Montana facilities, Virginia wells); both answered when sent again by hand and are filled in.
 

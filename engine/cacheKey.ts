@@ -8,7 +8,7 @@ import { ownSlotOnly } from './question';
 //
 // Bump WIRE_VERSION when the set of result keys we store changes (see wire.ts) —
 // old entries would then be missing data the map expects.
-const WIRE_VERSION = 'w3'; // w3: results by block (blockA, blockC, decoration); w2: results carry their SPARQL
+const WIRE_VERSION = 'w4'; // w4: decoration carries linkAquifers and skippedAquifers (groundwater-connected); w3: results by block (blockA, blockC, decoration); w2: results carry their SPARQL
 
 // Bump DATA_VERSION after a knowledge-graph reload, or after an engine change
 // that changes answers to questions already cached, to make every existing key
@@ -28,19 +28,22 @@ const DATA_VERSION = '2026-11b';
 // re-picking the same county with different label text must not miss the cache.
 const DISPLAY_ONLY = new Set([
   'countyLabels',
+  'townLabels',
   'substanceLabels',
   'materialTypeLabels',
   'industryLabels',
+  'pfasListLabels',
   'wellCategoryLabels',
 ]);
 
 // Filter arrays are sets — order is a UI artefact of the click sequence.
 const UNORDERED_ARRAYS = new Set([
   'countyCodes',
-  'countySubdivisionURIs',
+  'townCodes',
   'substances',
   'materialTypes',
   'industryCodes',
+  'pfasLists',
   'waterTypes',
   'ftypes',
   'wellCategories',

@@ -1,6 +1,6 @@
 import { buildWaterBodiesByIri } from '../templates/hydrate';
 import { WATER_BODY_FTYPES } from '../constants/featureTypes';
-import { ownFilterSet, type EntityModule } from './types';
+import { csvField, ownFilterSet, type EntityModule } from './types';
 import { ftypeLabels, namedOrCounted } from './wording';
 
 const LABEL = 'surface water bodies';
@@ -12,7 +12,20 @@ const inCell = (s2Var: string, suffix: string): string => `${s2Var} spatial:conn
 export const waterBodies: EntityModule = {
   type: 'waterBodies',
   label: LABEL,
+  singular: 'surface water body',
+  isPoint: false,
   isFlowline: false,
+  csv: {
+    iri: 'waterBody',
+    name: 'wbName',
+    wkt: 'wbWKT',
+    columns: {
+      ftype: csvField('ftype'),
+      comid: csvField('comid'),
+      reachcode: csvField('reachcode'),
+      fcode: csvField('fcode'),
+    },
+  },
   details: {
     kind: 'by-iri',
     endpoint: 'hydrologykg',

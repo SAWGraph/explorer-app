@@ -18,4 +18,4 @@ the date on purpose if the report is still in use.
 
 | Report | For | Expires |
 |---|---|---|
-| `subdivision-coverage.html` | #123, which entity types have subdivision links | 2026-12-07 |
+| `subdivision-coverage.html` | #123, which entity types have subdivision links | 2027-01-31 |

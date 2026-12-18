@@ -7,15 +7,18 @@ import { AquiferFilters } from './AquiferFilters';
 import { SurfaceWaterFilters } from './SurfaceWaterFilters';
 import { RegionSelector } from './RegionSelector';
 import { keepWellPicksForState } from '../../../engine/constants/wellClassifications';
+import { townPickBlocker } from '../../../engine/towns';
 import { useState } from 'react';
 
 interface EntityBlockProps {
   label: React.ReactNode;
   value: EntityBlockType;
   onChange: (block: EntityBlockType) => void;
+  // The relationship is groundwater-connected: only point types can be picked.
+  pointTypesOnly?: boolean;
 }
 
-export function EntityBlock({ label, value, onChange }: EntityBlockProps) {
+export function EntityBlock({ label, value, onChange, pointTypesOnly }: EntityBlockProps) {
   const [showRegion, setShowRegion] = useState(!!value.region?.stateCode);
   const [showFilters, setShowFilters] = useState(
     !!(
@@ -27,10 +30,14 @@ export function EntityBlock({ label, value, onChange }: EntityBlockProps) {
     )
   );
 
+  // Towns stay with a type that can take them and go with one that cannot
+  // (water bodies, streams, samples outside the linked states).
   const handleTypeChange = (type: EntityBlockType['type']) => {
+    const region = value.region;
+    const dropTowns = region?.townCodes && townPickBlocker(type, region.stateCode);
     onChange({
       type,
-      region: value.region,
+      region: dropTowns ? { ...region, townCodes: undefined, townLabels: undefined } : region,
     });
   };
 
@@ -46,6 +53,7 @@ export function EntityBlock({ label, value, onChange }: EntityBlockProps) {
         value={value.type}
         onChange={handleTypeChange}
         stateCode={value.region?.stateCode}
+        pointTypesOnly={pointTypesOnly}
       />
 
       {/* Not behind "+ Add Filters": Feature Type decides what gets queried. */}

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import type { TreeItem } from './useNaicsTree';
-import { useNaicsTree, getAllDescendantCodes, rollupCounts, expandSelections, filterTree } from './useNaicsTree';
+import { useNaicsTree, getAllDescendantCodes, rollupCounts, expandSelections, filterTree, isUnavailableNode } from './useNaicsTree';
 import { TreeNode } from './TreeNode';
 
 interface HierarchicalSelectProps {
@@ -218,11 +218,11 @@ export function HierarchicalSelect({
 
   // Build chip data from userSelections
   const chips = useMemo(() => {
-    const result: { code: string; label: string }[] = [];
+    const result: { code: string; label: string; labelOnly?: boolean; title?: string }[] = [];
     for (const code of userSelections) {
       const node = nodeMap.get(code);
       if (node) {
-        result.push({ code: node.code, label: node.label });
+        result.push({ code: node.code, label: node.label, labelOnly: node.labelOnly, title: node.title });
       }
     }
     return result.sort((a, b) =>
@@ -253,9 +253,9 @@ export function HierarchicalSelect({
         <div className="hs-value-container">
           {!hasValue && !query && <span className="hs-placeholder">{placeholder}</span>}
           {chips.map((chip) => (
-            <span key={chip.code} className="hs-chip">
+            <span key={chip.code} className="hs-chip" title={chip.title}>
               <span className="hs-chip-label">
-                {labelOnly ? chip.label : `${chip.code} - ${chip.label}`}
+                {labelOnly || chip.labelOnly ? chip.label : `${chip.code} - ${chip.label}`}
               </span>
               <button
                 className="hs-chip-remove"
@@ -318,20 +318,23 @@ export function HierarchicalSelect({
             ) : (
               <>
                 {selectAll && (() => {
-                  const allChecked = visibleRoots.every((n) => userSelections.has(n.code));
+                  // Disabled roots (no matches in the region) are left out.
+                  const selectable = visibleRoots.filter((n) => !isUnavailableNode(n, rolledCounts, allSelectedSet));
+                  if (!selectable.length) return null;
+                  const allChecked = selectable.every((n) => userSelections.has(n.code));
                   return (
                     <div
                       className="hs-flat-option hs-select-all"
-                      onClick={() => handleSelectAllVisible(visibleRoots)}
+                      onClick={() => handleSelectAllVisible(selectable)}
                     >
                       <input
                         type="checkbox"
                         className="hs-tree-checkbox"
                         checked={allChecked}
-                        onChange={() => handleSelectAllVisible(visibleRoots)}
+                        onChange={() => handleSelectAllVisible(selectable)}
                         onClick={(e) => e.stopPropagation()}
                       />
-                      <span>{allChecked ? 'Deselect all' : 'Select all'} ({visibleRoots.length.toLocaleString()})</span>
+                      <span>{allChecked ? 'Deselect all' : 'Select all'} ({selectable.length.toLocaleString()})</span>
                     </div>
                   );
                 })()}

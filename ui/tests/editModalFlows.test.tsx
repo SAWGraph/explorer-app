@@ -37,9 +37,12 @@ vi.mock('../hooks/useDiscoveryQueries', () => {
   return {
     useIndustries: none,
     useOptionCounts: () => ({ data: undefined }),
+    usePfasUseLists: () => ({ data: undefined }),
+    usePfasListCounts: () => ({ data: undefined }),
     useSubstances: none,
     useMaterialTypes: none,
     useCounties: none,
+    useTowns: none,
     useWellClassifications: none,
   };
 });

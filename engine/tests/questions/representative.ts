@@ -271,6 +271,38 @@ export const REPRESENTATIVE: NamedQuestion[] = [
     },
   },
   {
+    // A suspected PFAS-use list read from the graph (fio:hasMember), alone.
+    name: 'filter: facilities (suspected PFAS-use list)',
+    question: {
+      blockA: { type: 'samples', region: ME },
+      relationship: { type: 'near', hops: 1 },
+      blockC: {
+        type: 'facilities',
+        facilityFilters: { pfasLists: ['http://w3id.org/fio/v1/pfas#ECOS-PFAS-IndustryCollection'] },
+      },
+    },
+  },
+  {
+    // A list and an industry code together: UNION, the two widen each other.
+    // On the start side of a trace, so discovery and the trace both carry it.
+    name: 'filter: facilities (list and industry, upstream)',
+    question: {
+      blockA: {
+        type: 'facilities',
+        region: ME,
+        facilityFilters: {
+          industryCodes: ['562212'],
+          pfasLists: [
+            'http://w3id.org/fio/v1/pfas#OLEM-PFAS-IndustryCollection',
+            'http://w3id.org/fio/v1/pfas#MN-PFAS-IndustryCollection',
+          ],
+        },
+      },
+      relationship: { type: 'upstream' },
+      blockC: { type: 'streams' },
+    },
+  },
+  {
     name: 'filter: waterBodies (ftype)',
     question: {
       blockA: {
@@ -355,6 +387,69 @@ export const REPRESENTATIVE: NamedQuestion[] = [
       blockA: { type: 'samples', region: ME },
       relationship: { type: 'near', hops: 2 },
       blockC: { type: 'facilities' },
+    },
+  },
+
+  // Groundwater-connected, point types only. Each point type once on each
+  // side, a filtered samples side (it fans out, so it is collapsed), and a
+  // same-type pair (the only shape with the self filter).
+  {
+    name: 'wells groundwaterConnected samples [region on C]',
+    question: {
+      blockA: { type: 'wells' },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: {
+        type: 'samples',
+        region: { stateCode: '23', countyCodes: ['23011'] },
+        sampleFilters: {
+          substances: ['http://w3id.org/DSSTox/v1/DTXSID8031865'],
+          minConcentration: 100,
+          includeNondetects: false,
+        },
+      },
+    },
+  },
+  {
+    name: 'facilities groundwaterConnected wells',
+    question: {
+      blockA: { type: 'facilities', region: ME },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: { type: 'wells' },
+    },
+  },
+  {
+    name: 'samples groundwaterConnected facilities',
+    question: {
+      blockA: { type: 'samples', region: ME },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: { type: 'facilities' },
+    },
+  },
+  {
+    name: 'wells groundwaterConnected wells',
+    question: {
+      blockA: { type: 'wells', region: ME },
+      relationship: { type: 'groundwaterConnected' },
+      blockC: { type: 'wells', region: { stateCode: '23', countyCodes: ['23011'] } },
+    },
+  },
+  // A town region: Data Commons IRIs, the entity's own town link, and the town
+  // side fenced in a sub-SELECT (engine/templates/fusedQueries.ts). Samples
+  // take towns in Maine, so this covers the state rule too.
+  {
+    name: 'samples in a town downstream of facilities',
+    question: {
+      blockA: { type: 'samples', region: { stateCode: '23', countyCodes: ['23009'], townCodes: ['2300902865'] } },
+      relationship: { type: 'downstream' },
+      blockC: { type: 'facilities', region: { stateCode: '23', countyCodes: ['23009'] } },
+    },
+  },
+  {
+    name: 'wells in two towns near facilities',
+    question: {
+      blockA: { type: 'wells', region: { stateCode: '17', countyCodes: ['17031'], townCodes: ['1703124582', '1703153013'] } },
+      relationship: { type: 'near', hops: 0 },
+      blockC: { type: 'facilities', region: { stateCode: '17', countyCodes: ['17031'] } },
     },
   },
 ];
