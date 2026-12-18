@@ -1,0 +1,12 @@
+session,iteration,department,role,gis_experience,sparql_experience,session_month,questionnaire
+P001,1,Non-profit research institute,Research scientist,ArcGIS,None,2025-12,Rated
+P002,1,Environmental Protection,PFAS program manager,ArcGIS,None,2026-01,Rated
+P003,1,Environmental Protection,GIS specialist,ArcGIS,None,2026-01,Rated
+P004,1,Environmental Protection,Hydrogeologist,ArcGIS,None,2026-01,Rated
+P005,1,Environmental Protection,Senior technical manager,ArcGIS,None,2026-01,Rated
+P006,2,Public Health,Drinking water protection specialist,ArcGIS,None,2026-05,Rated
+P007,2,Agriculture,Environmental planner,ArcGIS,None,2026-05,Rated
+P008,2,Agriculture,Research administrator,Public web maps,None,2026-05,Rated
+P009,2,Environmental Protection,Hydrogeologist (same person as P004),ArcGIS,None,2026-06,Not asked (same person as P004)
+P010,2,Public Health,Epidemiologist (GIS),ArcGIS,None,2026-08,Rated
+P011,2,Public Health,Environmental health scientist,ArcGIS,None,2026-08,Not completed
