@@ -15,33 +15,39 @@ look wrong, there is a date to point at.
 
 ## development
 
-**8 of 8 working** · 2026-12-15 00:52 UTC · `2ecfc4e`
+**11 of 11 working** · 2026-12-28 15:48 UTC · `a8dd693`
 
 | | Question | Time | Targets | Anchors | Reaches | Change since last run |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 27s | 58 | 669 | 105 | — |
-| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 20s | 60 | 8 | — | — |
-| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 45s | 123 | 882 | 13988 | — |
-| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 56s | 495 | 706 | — | — |
+| ✅ | Facilities Upstream from PFOS Groundwater Contamination in Androscoggin County | 42s | 3 | 908 | 159 | — |
+| ✅ | Wells Groundwater-Connected to PFHpA Groundwater Contamination in Cumberland County | 27s | 725 | 48 | — | — |
+| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 18s | 60 | 8 | — | — |
+| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 35s | 123 | 882 | 13988 | — |
+| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 48s | 495 | 706 | — | — |
+| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 17s | 58 | 669 | 105 | — |
+| ✅ | Wells Groundwater-Connected to PFOA Groundwater Contamination in Kennebec County | 13s | 92 | 22 | — | — |
 | ✅ | Samples Near Agricultural Chemical Facilities in Maine | 11s | 29 | 11 | — | — |
 | ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 3s | 9 | 6 | — | — |
-| ✅ | Maine Private Wells Near Landfills & DoD Sites | 21s | 751 | 38 | — | — |
+| ✅ | Maine Private Wells Near Landfills & DoD Sites | 20s | 751 | 38 | — | — |
 | ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 14s | 2431 | 135 | — | — |
 
 ## main
 
-**8 of 8 working** · 2026-12-15 00:56 UTC · `2f0aa3e`
+**11 of 11 working** · 2026-12-28 15:52 UTC · `4bf7c72`
 
 | | Question | Time | Targets | Anchors | Reaches | Change since last run |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 8s | 58 | 669 | 105 | **targets 49 → 58, anchors 265 → 669, reaches 84 → 105** |
-| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 4s | 60 | 8 | — | — |
-| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 11s | 123 | 882 | 13988 | — |
-| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 6s | 495 | 706 | — | **targets 526 → 495, anchors 732 → 706** |
-| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 3s | 29 | 11 | — | — |
-| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 2s | 9 | 6 | — | **targets 103 → 9** |
-| ✅ | Maine Private Wells Near Landfills & DoD Sites | 13s | 751 | 38 | — | — |
-| ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 12s | 2431 | 135 | — | — |
+| ✅ | Facilities Upstream from PFOS Groundwater Contamination in Androscoggin County | 19s | 3 | 908 | 159 | — |
+| ✅ | Wells Groundwater-Connected to PFHpA Groundwater Contamination in Cumberland County | 29s | 725 | 48 | — | — |
+| ✅ | Samples Near Landfills & DOD Sites in Penobscot and Knox County | 8s | 60 | 8 | — | — |
+| ✅ | Samples Downstream of Waste Treatment Facilities in Indiana | 34s | 123 | 882 | 13988 | — |
+| ✅ | Chemical & Plastics Manufacturers Upstream from Streams in Cook County, IL | 25s | 495 | 706 | — | — |
+| ✅ | Facilities Upstream from PFHpA Groundwater Contamination in Cumberland County | 18s | 58 | 669 | 105 | — |
+| ✅ | Wells Groundwater-Connected to PFOA Groundwater Contamination in Kennebec County | 13s | 92 | 22 | — | — |
+| ✅ | Samples Near Agricultural Chemical Facilities in Maine | 11s | 29 | 11 | — | — |
+| ✅ | Surface Water Bodies Near Landfills & DOD Sites in Penobscot and Knox County | 2s | 9 | 6 | — | — |
+| ✅ | Maine Private Wells Near Landfills & DoD Sites | 19s | 751 | 38 | — | — |
+| ✅ | Maine Private Wells Near Wastewater Treatment Facilities | 16s | 2431 | 135 | — | — |
 
 ---
 
